@@ -52,13 +52,16 @@ Allowed channels auto-approve all future videos from that channel. Blocked chann
 
 | Command | What It Does |
 |---------|-------------|
-| `/channel` | Browse allowlisted channels, with reply codes to manage each |
+| `/channel` | Show every channel by name: allowed and blocked, with `@handle`, category and phase-out end time. Also has buttons (reply codes) to unallow or unblock each one |
+| `/channel list [blocked] [page]` | The same names, 20 per page. `/channel list 2` is the next page of allowed channels, `/channel list blocked` the blocked ones |
 | `/channel starter` | Browse and import kid-friendly starter channels |
 | `/channel allow @handle [edu\|fun]` | Auto-approve all videos from a channel, optionally tagged as edu or fun |
-| `/channel cat <name> edu\|fun` | Change an existing channel's category |
-| `/channel unallow <name>` | Remove a channel from the allowlist |
+| `/channel cat <name or @handle> edu\|fun` | Change an existing channel's category |
+| `/channel unallow <name or @handle>` | Remove a channel from the allowlist |
 | `/channel block @handle` | Auto-deny all videos from a channel |
-| `/channel unblock <name>` | Remove a channel from the blocklist |
+| `/channel unblock <name or @handle>` | Remove a channel from the blocklist |
+
+The names and `@handle`s shown by `/channel` are exactly what `/channel unallow`, `/channel unblock`, `/channel cat`, `/phaseout` and `/phaseout cancel` take. Capitals do not matter. `/channel unallow` only touches allowed channels and `/channel unblock` only blocked ones.
 
 ## Phase out a channel
 
@@ -68,7 +71,7 @@ The phase-out ends at local midnight (`watch_limits.timezone`) at the end of day
 
 | Command | What It Does |
 |---------|-------------|
-| `/phaseout <channel> [Nd]` | Start a phase-out. `<channel>` is an `@handle` or the name of an allowed channel. `Nd` is 1d to 30d, default 1d |
+| `/phaseout <channel> [Nd]` | Start a phase-out. `<channel>` is the name or `@handle` of an allowed channel, as `/channel` shows it. `Nd` is 1d to 30d, default 1d |
 | `/phaseout` | List the channels being phased out, with the end time and the share visible now |
 | `/phaseout cancel <channel>` | End it early. All the channel's videos are back and it stays allowed |
 
@@ -109,9 +112,9 @@ Use either separate limits per category (edu and fun) or a single combined limit
 |---------|-------------|
 | `/time add <min>` | Grant bonus minutes for today (applies to both categories, stacks, resets tomorrow) |
 | `/time` | Show today's status + weekly schedule overview |
-| `/watch` | Today's watch activity grouped by edu/fun with per-category progress bars |
+| `/watch` | Today's watch activity grouped by edu/fun with per-category progress bars. Each category lists up to 12 videos, then `… and N more` |
 | `/watch yesterday` | Yesterday's watch activity |
-| `/watch <N>` | Watch activity for N days ago |
+| `/watch <N>` | Overview of the last N days (up to 90): one line per day with minutes watched |
 | `/top` | Most watched channels and videos in the last 7 days, by minutes watched: the top 10 channels (with how many of their videos were watched) and the top 10 videos |
 | `/top <N>` | The same for the last N days (up to 180, how long watch history is kept). Also `/top today` and `/top month` (30 days) |
 | `/logs [days\|today]` | Activity report for a given period |

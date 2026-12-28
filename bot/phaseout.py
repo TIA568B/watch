@@ -93,9 +93,7 @@ class PhaseoutMixin:
                 await reply(self._phaseout_usage())
                 return
         channel = " ".join(args).strip()
-        key = channel.casefold()
-        found = next(((n, cid) for n, cid, handle, _c in cs.get_channels_with_ids("allowed")
-                      if n.casefold() == key or (handle or "").casefold() == key), None)
+        found = self._find_channel(cs, channel, "allowed")
         if not found:
             await reply(self.tr("Channel not allowed: {channel}. Use /channel to see all channels.", channel=channel))
             return

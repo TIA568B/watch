@@ -7,7 +7,7 @@ from urllib.parse import quote
 from data import phaseout as po
 from bot.ui import Button, Context, Keyboard, Update
 
-from bot.helpers import _md, _answer_bg, _nav_row, _edit_msg, MD
+from bot.helpers import _md, _md_escape, _answer_bg, _nav_row, _edit_msg, MD
 
 logger = logging.getLogger(__name__)
 
@@ -17,6 +17,7 @@ class ChannelMixin:
 
     _CHANNEL_PAGE_SIZE = 10
     _STARTER_PAGE_SIZE = 10
+    _CHANNEL_LIST_SIZE = 20   # names per /channel list page; two pages stay well under Signal's 6000-char cap
 
     async def _cmd_channel(self, update: Update, context: Context) -> None:
         if not self._check_admin(update):
@@ -42,9 +43,11 @@ class ChannelMixin:
                 await self._channel_set_cat(update, rest, store=cs)
             elif sub == "starter":
                 await self._channel_starter(update, store=cs)
+            elif sub == "list":
+                await self._channel_list_cmd(update, rest, store=cs)
             else:
                 await update.effective_message.reply_text(
-                    self.tr("Usage: /channel allow|unallow|block|unblock|cat|starter <name>")
+                    self.tr("Usage: /channel [list [blocked] [page]]|allow|unallow|block|unblock|cat|starter <name or @handle>")
                 )
 
         await self._with_child_context(update, context, _inner, allow_all=True)
@@ -219,17 +222,25 @@ class ChannelMixin:
         await self._channel_remove(update, args, "unblock", store=store)
 
     @staticmethod
+    def _find_channel(store, raw: str, status: str) -> tuple[str, str] | None:
+        """(name, channel_id) of the channel in this status list whose name or @handle is raw."""
+        key = raw.strip().casefold()
+        for name, cid, handle, _c in store.get_channels_with_ids(status):
+            if name.casefold() == key or (handle or "").casefold() == key:
+                return name, cid or ""
+        return None
+
+    @staticmethod
     def _remove_allowed_channel(store, channel: str) -> tuple[bool, int]:
         """Unallow a channel: drop the allowlist entry and its videos. Returns (removed, videos deleted).
 
         Shared by /channel unallow, its inline button and the /phaseout deadline.
         """
-        # Look up channel_id before removing (remove_channel deletes the row)
-        ch_id = ""
-        for name, cid, _h, _c in store.get_channels_with_ids("allowed"):
-            if name.lower() == channel.lower():
-                ch_id = cid or ""
-                break
+        # Look up channel_id before removing (remove_channel deletes the row); the name or @handle works
+        found = ChannelMixin._find_channel(store, channel, "allowed")
+        if not found:
+            return False, 0
+        channel, ch_id = found
         if not store.remove_channel(channel):
             return False, 0
         return True, store.delete_channel_videos(channel, channel_id=ch_id)
@@ -245,7 +256,9 @@ class ChannelMixin:
         if verb == "unallow":
             removed, deleted = self._remove_allowed_channel(s, channel)
         else:
-            removed, deleted = s.remove_channel(channel), 0
+            found = self._find_channel(s, channel, "blocked")
+            removed, deleted = (s.remove_channel(found[0]), 0) if found else (False, 0)
+            channel = found[0] if found else channel
         if removed:
             if self.on_channel_change:
                 self.on_channel_change(pid)
@@ -268,27 +281,20 @@ class ChannelMixin:
             await update.effective_message.reply_text(self.tr("Category must be edu (Educational) or fun (Fun)."))
             return
         raw = " ".join(args[:-1])
-        channel = s.resolve_channel_name(raw) or raw
-        # Check channel is actually allowed (not blocked)
-        allowed_names = {name.lower() for name, *_ in s.get_channels_with_ids("allowed")}
-        if channel.lower() not in allowed_names:
-            blocked_names = {name.lower() for name, *_ in s.get_channels_with_ids("blocked")}
-            if channel.lower() in blocked_names:
+        found = self._find_channel(s, raw, "allowed")
+        if not found:
+            blocked = self._find_channel(s, raw, "blocked")
+            if blocked:
                 await update.effective_message.reply_text(
                     self.tr("**{channel}** is blocked, not allowed\\. Unblock it first, then allow with a category\\.",
-                            channel=channel),
+                            channel=blocked[0]),
                     parse_mode=MD,
                 )
             else:
                 await update.effective_message.reply_text(self.tr("Channel not in allowlist: {channel}. Use /channel to see all channels.", channel=raw))
             return
+        channel, ch_id = found
         if s.set_channel_category(channel, cat):
-            # Look up channel_id for stable matching
-            ch_id = ""
-            for name, cid, _h, _c in s.get_channels_with_ids("allowed"):
-                if name.lower() == channel.lower():
-                    ch_id = cid or ""
-                    break
             s.set_channel_videos_category(channel, cat, channel_id=ch_id)
             cat_label = self.cat_label(cat)
             if self.on_channel_change:
@@ -316,10 +322,6 @@ class ChannelMixin:
         uncat = total - edu_count - fun_count
         ctx = self._ctx_label({"display_name": self._profile_name(profile_id)}) if len(self._get_profiles()) > 1 else ""
         lines = [f"**{self.tr('Channels')}{ctx}** ({total})\n"]
-        if allowed:
-            lines.append(self.tr("Allowed: {count}", count=len(allowed)))
-        if blocked:
-            lines.append(self.tr("Blocked: {count}", count=len(blocked)))
         cat_parts = []
         if edu_count:
             cat_parts.append(self.tr("{count} {category}", count=edu_count, category=self.cat_label("edu", short=True)))
@@ -329,6 +331,12 @@ class ChannelMixin:
             cat_parts.append(self.tr("{count} uncategorized", count=uncat))
         if cat_parts:
             lines.append(self.tr("Categories: {categories}", categories=", ".join(cat_parts)))
+        for status, entries in (("allowed", allowed), ("blocked", blocked)):
+            if entries:
+                lines.append("")
+                lines.extend(self._channel_name_lines(s, status, entries, 0))
+        lines.append("")
+        lines.append(self.tr("Use the name or @handle with /channel unallow, /channel cat and /phaseout."))
         text = _md("\n".join(lines))
         row = []
         if allowed:
@@ -340,6 +348,33 @@ class ChannelMixin:
                 self.tr("Blocked ({count})", count=len(blocked)), callback_data=f"chan_filter:{profile_id}:blocked",
             ))
         return text, Keyboard([row]) if row else None
+
+    def _channel_tags(self, ch: str, cid, handle, cat, phaseouts: list, now: float) -> str:
+        """` @handle` [category] and the phase-out marker that follow a channel name in a list."""
+        cat_tag = f" [{self.cat_label(cat, short=True)}]" if cat else ""
+        handle_tag = f" `{handle}`" if handle else ""
+        fading = po.match(phaseouts, ch, cid)
+        fade_tag = self.tr(" ⏳ ends {when} · {pct}% left", when=self._phaseout_when(fading["ends_at"]),
+                           pct=po.visible_pct(now, fading["started_at"], fading["ends_at"])) if fading else ""
+        return f"{handle_tag}{cat_tag}{fade_tag}"
+
+    def _channel_name_lines(self, s, status: str, entries: list, page: int) -> list[str]:
+        """Heading, one name line per channel (page of _CHANNEL_LIST_SIZE) and a pointer to the next page."""
+        size = self._CHANNEL_LIST_SIZE
+        pages = (len(entries) + size - 1) // size
+        label = self.tr("Allowed") if status == "allowed" else self.tr("Blocked")
+        head = f"**{label}** ({len(entries)})"
+        if pages > 1:
+            head += self.tr(" · pg {page}/{total}", page=page + 1, total=pages)
+        phaseouts = s.get_phaseouts() if status == "allowed" else []
+        now = time.time()
+        lines = [head]
+        for ch, cid, handle, cat in entries[page * size:(page + 1) * size]:
+            lines.append(f"  {_md_escape(ch)}{self._channel_tags(ch, cid, handle, cat, phaseouts, now)}")
+        if page + 1 < pages:
+            more = f"/channel list {page + 2}" if status == "allowed" else f"/channel list blocked {page + 2}"
+            lines.append(self.tr("More: {command}", command=more))
+        return lines
 
     def _render_channel_page(self, status: str, page: int = 0, store=None, profile_id: str = "default") -> tuple[str, Keyboard | None]:
         """Build text + inline buttons for a page of the channel list filtered by status."""
@@ -360,18 +395,13 @@ class ChannelMixin:
         phaseouts = s.get_phaseouts() if status == "allowed" else []
         now = time.time()
         for ch, cid, handle, cat in page_entries:
-            cat_tag = f" [{self.cat_label(cat, short=True)}]" if cat else ""
             if cid:
                 url = f"https://www.youtube.com/channel/{cid}"
             elif handle:
                 url = f"https://www.youtube.com/{handle}"
             else:
                 url = f"https://www.youtube.com/results?search_query={quote(ch)}"
-            handle_tag = f" `{handle}`" if handle else ""
-            fading = po.match(phaseouts, ch, cid)
-            fade_tag = self.tr(" ⏳ ends {when} · {pct}% left", when=self._phaseout_when(fading["ends_at"]),
-                               pct=po.visible_pct(now, fading["started_at"], fading["ends_at"])) if fading else ""
-            lines.append(f"  [{ch}]({url}){handle_tag}{cat_tag}{fade_tag}")
+            lines.append(f"  [{ch}]({url}){self._channel_tags(ch, cid, handle, cat, phaseouts, now)}")
             btn_label = self.tr("Unallow: {name}", name=ch) if status == "allowed" else self.tr("Unblock: {name}", name=ch)
             btn_action = "unallow" if status == "allowed" else "unblock"
             # Keep callback_data short (reply codes store it); truncate channel name
@@ -392,6 +422,29 @@ class ChannelMixin:
         text = _md("\n".join(lines))
         markup = Keyboard(buttons) if buttons else None
         return text, markup
+
+    async def _channel_list_cmd(self, update: Update, args: list[str], store=None) -> None:
+        """/channel list [allowed|blocked] [page]: the channel names, one page at a time."""
+        s = store or self.video_store
+        status, page = "allowed", 1
+        for a in args:
+            if a.lower() in ("allowed", "blocked"):
+                status = a.lower()
+            elif a.isdigit() and int(a) >= 1:
+                page = int(a)
+            else:
+                await update.effective_message.reply_text(self.tr("Usage: /channel list [blocked] [page]"))
+                return
+        entries = s.get_channels_with_ids(status)
+        if not entries:
+            await update.effective_message.reply_text(self.tr("No {status} channels.", status=self.tr(status)))
+            return
+        pages = (len(entries) + self._CHANNEL_LIST_SIZE - 1) // self._CHANNEL_LIST_SIZE
+        if page > pages:
+            await update.effective_message.reply_text(self.tr("No page {page}. The last is /channel list {status} {pages}", page=page, pages=pages, status=status))
+            return
+        lines = self._channel_name_lines(s, status, entries, page - 1)
+        await update.effective_message.reply_text(_md("\n".join(lines)), parse_mode=MD, disable_web_page_preview=True)
 
     async def _channel_list(self, update: Update, store=None) -> None:
         s = store or self.video_store

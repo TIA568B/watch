@@ -9,11 +9,17 @@
 - Home Assistant integration renamed to Watch (0.2.0). The integration domain is now `watch` (was `kidsafe`), the folder is `custom_components/watch`, services are `watch.*`, and the card is `custom:watch-card` (`watch-card.js`). Nobody had installed it yet, so there is no migration. README and `docs/home-assistant.md` carry the Add to Home Assistant (HACS) and config-flow buttons.
 
 **Added**
+- `/channel list [blocked] [page]`: the channel names, 20 per page.
 - `/phaseout <channel> [Nd]`: remove an allowed channel gradually. For N days (1 to 30, default 1) the child sees a falling share of its videos, then at local midnight the channel is removed like `/channel unallow`. `/phaseout` lists them, `/phaseout cancel <channel>` ends one early. See `docs/bot-commands.md`.
 - Home Assistant integration: a token-protected API (`GET /api/ha/state`, `POST /api/ha/command`), a player link (`POST /api/player/sync`) so Home Assistant can read what plays and send pause, play and skip, a custom integration with a media player per profile, and a Lovelace card (`homeassistant/`, for HACS too). Off until `BRG_HA_TOKEN_FILE` is set. See `docs/home-assistant.md`.
 - Toddler view: a Search button in the top bar opens emoji tiles (dog, baby, cat, bus, car, nature, nursery, school, park, pig, bed, doctor, monkey, dentist, potty, swimming, splash, vegan, sandpit, beach, bath, horse, sea horse). A tile lists the approved videos whose title or channel name matches. Read-only: nothing is requested, logged or fetched from YouTube.
 
 **Fixed**
+- `/channel` showed only counts ("Allowed: 21"); the names were behind a button. It now lists every allowed and blocked channel by name with `@handle`, category and phase-out end time (first 20 of each, `/channel list` for the rest).
+- `/channel unallow`, `/channel unblock` and `/channel cat` take the name or the `@handle` as `/channel` shows them. `unallow` no longer removes a blocked channel and `unblock` no longer removes an allowed one.
+- `/logs` and `/search` said "No activity in the today." for an empty day.
+- `/watch` cuts at 12 videos per category (with a "… and N more" line) and `/watch N` at 90 days, so the reply fits a Signal message instead of being cut off.
+- `/child` usage and `/help` list `toddler` and `gate`; the docs for `/watch N` now say what it does. The Norwegian `/help` matches the English one again.
 - Toddler view: a page left open when bedtime started kept showing daytime videos that would not play. It now switches to the bedtime videos by itself, and back again in the morning.
 
 ## v1.33.0 - 2026-09-29
