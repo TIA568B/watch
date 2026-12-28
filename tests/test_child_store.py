@@ -111,3 +111,13 @@ class TestChildStoreGetattr:
     def test_profile_id_attribute(self, video_store):
         cs = ChildStore(video_store, "kid1")
         assert cs.profile_id == "kid1"
+
+
+class TestChildStorePhaseouts:
+    def test_wrappers_are_profile_scoped(self, video_store):
+        a, b = ChildStore(video_store, "a"), ChildStore(video_store, "b")
+        a.add_channel("Slurry", "allowed")
+        assert a.start_phaseout("Slurry", None, 10.0, 20.0)
+        assert len(a.get_phaseouts()) == 1 and b.get_phaseouts() == []
+        assert a.cancel_phaseout("Slurry")
+        assert a.get_phaseouts() == []

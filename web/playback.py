@@ -1,8 +1,10 @@
 """Shared by the regular watch page and the toddler player: find a video the child may watch."""
 
+import time
+
 from fastapi import Request
 
-from data import bedtime, playback_stop
+from data import bedtime, phaseout, playback_stop
 from web.bedtime_terms import is_bedtime_video
 from web.cache import build_catalog, invalidate_catalog_cache
 from web.deps import get_extractor
@@ -15,6 +17,7 @@ async def ensure_approved_video(request: Request, cs, video_id: str) -> dict | N
     A video that is not in the DB yet but comes from an allowlisted channel is added and
     approved on the spot, the same as opening it from the channel catalog.
     """
+    phaseouts = cs.get_phaseouts()
     video = cs.get_video(video_id)
     if not video:
         metadata = await get_extractor(request).extract_metadata(video_id)
@@ -22,6 +25,8 @@ async def ensure_approved_video(request: Request, cs, video_id: str) -> dict | N
             return None
         if not cs.is_channel_allowed(metadata['channel_name'],
                                      channel_id=metadata.get('channel_id') or ""):
+            return None
+        if phaseout.is_video_hidden(metadata, phaseouts, time.time()):
             return None
         cs.add_video(
             video_id=metadata['video_id'],
@@ -37,6 +42,8 @@ async def ensure_approved_video(request: Request, cs, video_id: str) -> dict | N
         invalidate_catalog_cache(request.app.state)
         video = cs.get_video(video_id)
     if not video or video["status"] != "approved":
+        return None
+    if phaseout.is_video_hidden(video, phaseouts, time.time()):   # a phase-out has hidden it
         return None
     return video
 
