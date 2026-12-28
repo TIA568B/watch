@@ -11,6 +11,10 @@ from utils import get_today_str, get_day_utc_bounds, get_bonus_minutes
 
 logger = logging.getLogger(__name__)
 
+# Signal cuts a message at 6000 characters: keep /watch under it.
+_WATCH_MAX_DAYS = 90        # the overview is one line per day
+_WATCH_MAX_VIDEOS = 12      # per category, in the one-day view
+
 
 def _mins(minutes: float) -> str:
     """'45 min', '2 h 5 min', or '<1 min'."""
@@ -87,7 +91,7 @@ class ActivityMixin:
                 if arg == "yesterday":
                     days = 1
                 elif arg.isdigit():
-                    days = min(int(arg), 365)
+                    days = min(int(arg), _WATCH_MAX_DAYS)
 
             tz = self._get_tz()
             from datetime import timedelta
@@ -194,7 +198,7 @@ class ActivityMixin:
                             lines.append(self.tr("\n**{category}** — {used} min (no limit)",
                                                  category=cat_label, used=int(cat_total)))
 
-                        for v in vids:
+                        for v in vids[:_WATCH_MAX_VIDEOS]:
                             title = v['title'][:40]
                             ch_link = _channel_md_link(v['channel_name'], v.get('channel_id'))
                             watched_min = int(v['minutes'])
@@ -209,6 +213,8 @@ class ActivityMixin:
                                 lines.append(f"\u2022 **{title}**")
                                 lines.append(self.tr("  {channel} · {watched}m watched",
                                                      channel=ch_link, watched=watched_min))
+                        if len(vids) > _WATCH_MAX_VIDEOS:
+                            lines.append(self.tr("… and {count} more", count=len(vids) - _WATCH_MAX_VIDEOS))
 
             await update.effective_message.reply_text(
                 _md("\n".join(lines)), parse_mode=MD, disable_web_page_preview=True,
@@ -232,8 +238,8 @@ class ActivityMixin:
                     days = min(int(arg), 365)
             activity = cs.get_recent_activity(days)
             if not activity:
-                period = self.tr("Today").lower() if days == 1 else self.tr("Last {days} days", days=days).lower()
-                await update.effective_message.reply_text(self.tr("No activity in the {period}.", period=period))
+                await update.effective_message.reply_text(
+                    self.tr("No activity today.") if days == 1 else self.tr("No activity in the last {days} days.", days=days))
                 return
             text, keyboard = self._render_logs_page(activity, days, 0, profile_id=profile["id"])
             await update.effective_message.reply_text(text, parse_mode=MD, reply_markup=keyboard)
@@ -308,8 +314,8 @@ class ActivityMixin:
                 days = min(int(arg), 365)
         searches = s.get_recent_searches(days)
         if not searches:
-            period = self.tr("Today").lower() if days == 1 else self.tr("Last {days} days", days=days).lower()
-            await update.effective_message.reply_text(self.tr("No searches in the {period}.", period=period))
+            await update.effective_message.reply_text(
+                self.tr("No searches today.") if days == 1 else self.tr("No searches in the last {days} days.", days=days))
             return
         text, keyboard = self._render_search_page(searches, days, 0, profile_id=profile_id)
         await update.effective_message.reply_text(
