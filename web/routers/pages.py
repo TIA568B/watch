@@ -1,12 +1,14 @@
 """Page routes: homepage, activity log, and watch history."""
 
 import random
+import time
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Request, Query
 from fastapi.responses import HTMLResponse, JSONResponse
 
+from data import phaseout
 from web.shared import limiter, templates
 from web.deps import get_child_store
 from web.helpers import (
@@ -141,7 +143,9 @@ async def index(request: Request, error: str = Query("", max_length=50)):
     channel_videos = cache.get("channels", {})
     id_to_name = cache.get("id_to_name", {})
     hero_highlights = []
+    phaseouts = cs.get_phaseouts()
     for cache_key, ch_vids in channel_videos.items():
+        ch_vids = phaseout.filter_videos(ch_vids, phaseouts, time.time())
         if ch_vids:
             hero_highlights.append(random.choice(ch_vids))
     random.shuffle(hero_highlights)

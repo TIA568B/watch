@@ -1,8 +1,11 @@
 """Search and video request routes."""
 
+import time
+
 from fastapi import APIRouter, Request, Form, Query
 from fastapi.responses import HTMLResponse, RedirectResponse
 
+from data import phaseout
 from web.shared import templates, limiter
 from web.deps import get_child_store, get_extractor
 from web.helpers import (
@@ -162,6 +165,8 @@ async def request_video(
 
         # Check if channel is allowlisted -> auto-approve
         if cs.is_channel_allowed(channel_name, channel_id=channel_id or ""):
+            if phaseout.is_video_hidden(metadata, cs.get_phaseouts(), time.time()):
+                return RedirectResponse(url="/", status_code=303)   # hidden by a phase-out
             cs.add_video(
                 video_id=metadata['video_id'],
                 title=metadata['title'],

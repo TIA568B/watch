@@ -20,6 +20,7 @@ from bot.activity import ActivityMixin
 from bot.approval import ApprovalMixin
 from bot.channels import ChannelMixin
 from bot.commands import CommandsMixin
+from bot.phaseout import PhaseoutMixin
 from bot.prod_update import UpdateMixin
 from bot.setup import SetupMixin
 from bot.stops import StopsMixin
@@ -40,7 +41,7 @@ logger = logging.getLogger(__name__)
 
 
 class BrainRotGuardBot(SetupMixin, ApprovalMixin, ChannelMixin, TimeLimitMixin, CommandsMixin, ActivityMixin, UpdateMixin,
-                       StopsMixin):
+                       StopsMixin, PhaseoutMixin):
     """Parent video approval: commands, approval flow and notifications, independent of the chat service."""
 
     def __init__(self, admin_chat_id: str, video_store, config=None,
@@ -59,6 +60,7 @@ class BrainRotGuardBot(SetupMixin, ApprovalMixin, ChannelMixin, TimeLimitMixin, 
         self.on_video_change = None  # callback when video status changes
         self._update_check_task = None  # background version check loop
         self._update_result_task = None  # reports /update results from the host
+        self._phaseout_task = None  # removes channels when their /phaseout ends
         # Load starter channels
         from data.starter_channels import load_starter_channels
         self._starter_channels = load_starter_channels(starter_channels_path)
@@ -236,6 +238,7 @@ class BrainRotGuardBot(SetupMixin, ApprovalMixin, ChannelMixin, TimeLimitMixin, 
         "shorts": "_cmd_shorts", "searchmode": "_cmd_searchmode", "autoload": "_cmd_autoload",
         "child": "_cmd_child", "setup": "_cmd_setup", "update": "_cmd_update",
         "timer": "_cmd_timer", "kill": "_cmd_kill", "bedtime": "_cmd_bedtime", "top": "_cmd_top",
+        "phaseout": "_cmd_phaseout",
     }
 
     async def start(self) -> None:
@@ -265,7 +268,7 @@ class BrainRotGuardBot(SetupMixin, ApprovalMixin, ChannelMixin, TimeLimitMixin, 
 
     async def stop(self) -> None:
         """Stop the background loops."""
-        for task in (self._update_check_task, self._update_result_task):
+        for task in (self._update_check_task, self._update_result_task, self._phaseout_task):
             if task:
                 task.cancel()
 

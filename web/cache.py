@@ -11,6 +11,7 @@ from urllib.parse import urlparse
 
 import httpx
 
+from data import phaseout
 from data.child_store import ChildStore
 from data.player_state import PlayerRegistry
 from web.helpers import annotate_categories
@@ -196,12 +197,27 @@ async def _refresh_all_channel_caches(state):
         await _refresh_channel_cache_for_profile(state, p["id"])
 
 
+def _drop_unallowed_from_cache(state, profile_id: str, cache: dict) -> None:
+    """Forget cached videos of channels that are no longer allowed, before the slow refresh runs.
+
+    Without this, a channel removed at the end of a phase-out would show all its cached
+    videos again until the refresh finishes.
+    """
+    vs = getattr(state, "video_store", None)
+    if not vs:
+        return
+    keys = {cid or name for name, cid, _h, _c in ChildStore(vs, profile_id).get_channels_with_ids("allowed")}
+    for part in ("channels", "shorts"):
+        cache[part] = {k: v for k, v in cache.get(part, {}).items() if k in keys}
+
+
 def invalidate_channel_cache(state, profile_id: str = ""):
     """Mark cache as stale. If profile_id given, only that profile; otherwise all."""
     invalidate_catalog_cache(state)
     if profile_id:
         cache = get_profile_cache(state, profile_id)
         cache["updated_at"] = 0.0
+        _drop_unallowed_from_cache(state, profile_id, cache)
         try:
             loop = asyncio.get_running_loop()
             loop.create_task(_refresh_channel_cache_for_profile(state, profile_id))
@@ -316,7 +332,7 @@ def build_shorts_catalog(state, profile_id: str = "default") -> list[dict]:
     if wf:
         shorts = [v for v in shorts if not title_matches_filter(v.get("title", ""), wf)]
 
-    return shorts
+    return _apply_phaseouts(state, shorts, profile_id)
 
 
 def build_active_row(state, limit: int = 50, profile_id: str = "default",
@@ -349,7 +365,7 @@ def build_active_row(state, limit: int = 50, profile_id: str = "default",
     if wf:
         active = [v for v in active if not title_matches_filter(v.get("title", ""), wf)]
 
-    return active
+    return _apply_phaseouts(state, active, profile_id)
 
 
 def build_requests_row(state, limit: int = 50, profile_id: str = "default") -> list[dict]:
@@ -387,8 +403,20 @@ def _annotate_progress(videos: list[dict], child_store: ChildStore | None) -> li
     return copied
 
 
+def _apply_phaseouts(state, videos: list[dict], profile_id: str) -> list[dict]:
+    """Drop videos hidden by a channel phase-out. Runs on every call, so the share keeps falling."""
+    vs = getattr(state, "video_store", None)
+    if not vs:
+        return videos
+    return phaseout.filter_videos(videos, vs.get_phaseouts(profile_id), time.time())
+
+
 def build_catalog(state, channel_filter: str = "", profile_id: str = "default") -> list[dict]:
-    """Build unified catalog for a profile."""
+    """Build unified catalog for a profile, minus videos hidden by a phase-out."""
+    return _apply_phaseouts(state, _build_catalog(state, channel_filter, profile_id), profile_id)
+
+
+def _build_catalog(state, channel_filter: str = "", profile_id: str = "default") -> list[dict]:
     cache = get_profile_cache(state, profile_id)
     channels = cache.get("channels", {})
     vs = getattr(state, "video_store", None)

@@ -733,3 +733,21 @@ def test_search_term_images_exist_and_are_served_from_static():
         if t.image:
             assert t.image.startswith("/static/search/") and t.image.endswith(".png")
             assert (Path("web") / t.image.lstrip("/")).is_file()
+
+
+def test_toddler_list_and_play_respect_phaseout(store, monkeypatch):
+    import time
+    ids = _add_videos(store, n=6, channels=("A", "B"))
+    now = time.time()
+    store.add_channel("A", "allowed", profile_id="kid")
+    store.start_phaseout("A", None, now - 1, now + 1_000_000, profile_id="kid")   # share is about 100%
+    c = _client(store)
+    assert c.get(f"/toddler/play/{ids[0]}").status_code == 200          # A, still visible at the start
+    import time as _t
+    from types import SimpleNamespace
+    # Only the cache module sees the later time: the login session keeps its real clock.
+    monkeypatch.setattr("web.cache.time", SimpleNamespace(time=lambda: now + 2_000_000, monotonic=_t.monotonic))
+    html = c.get("/toddler").text
+    assert html.count('class="tcard') == 3                              # only channel B is left
+    assert c.get(f"/toddler/play/{ids[0]}").status_code == 404          # A refused by id
+    assert c.get(f"/toddler/play/{ids[1]}").status_code == 200          # B still plays
