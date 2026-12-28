@@ -141,6 +141,16 @@ class VideoStore:
                 added_at TEXT NOT NULL DEFAULT (datetime('now'))
             )
         """)
+        self.conn.execute("""
+            CREATE TABLE IF NOT EXISTS phaseouts (
+                profile_id TEXT NOT NULL,
+                channel_name TEXT NOT NULL COLLATE NOCASE,
+                channel_id TEXT,
+                started_at REAL NOT NULL,
+                ends_at REAL NOT NULL,
+                PRIMARY KEY (profile_id, channel_name)
+            )
+        """)
         self.conn.commit()
 
         # Run multi-child profile migrations for existing databases
@@ -390,6 +400,7 @@ class VideoStore:
             self.conn.execute("DELETE FROM videos WHERE profile_id = ?", (profile_id,))
             self.conn.execute("DELETE FROM watch_log WHERE profile_id = ?", (profile_id,))
             self.conn.execute("DELETE FROM channels WHERE profile_id = ?", (profile_id,))
+            self.conn.execute("DELETE FROM phaseouts WHERE profile_id = ?", (profile_id,))
             self.conn.execute("DELETE FROM search_log WHERE profile_id = ?", (profile_id,))
             # Delete prefixed settings
             self.conn.execute(
@@ -987,6 +998,12 @@ class VideoStore:
                     profile_id: str = "default") -> bool:
         """Add or update a channel for a profile."""
         with self._lock:
+            if status != "allowed":
+                # A blocked channel cannot be phasing out (R6.3).
+                self.conn.execute(
+                    "DELETE FROM phaseouts WHERE channel_name = ? COLLATE NOCASE AND profile_id = ?",
+                    (name, profile_id),
+                )
             self.conn.execute(
                 """INSERT INTO channels (channel_name, status, channel_id, handle, category, profile_id)
                    VALUES (?, ?, ?, ?, ?, ?)
@@ -1004,10 +1021,63 @@ class VideoStore:
     def remove_channel(self, name_or_handle: str, profile_id: str = "default") -> bool:
         """Remove a channel from a profile's list."""
         with self._lock:
+            self.conn.execute(
+                "DELETE FROM phaseouts WHERE profile_id = ? AND channel_name IN ("
+                "SELECT channel_name FROM channels WHERE "
+                "(channel_name = ? COLLATE NOCASE OR handle = ? COLLATE NOCASE) AND profile_id = ?)",
+                (profile_id, name_or_handle, name_or_handle, profile_id),
+            )
             cursor = self.conn.execute(
                 "DELETE FROM channels WHERE "
                 "(channel_name = ? COLLATE NOCASE OR handle = ? COLLATE NOCASE) AND profile_id = ?",
                 (name_or_handle, name_or_handle, profile_id),
+            )
+            self.conn.commit()
+            return cursor.rowcount > 0
+
+    # --- Channel phase-outs ---
+
+    def start_phaseout(self, name: str, channel_id: Optional[str], started_at: float,
+                       ends_at: float, profile_id: str = "default") -> bool:
+        """Start a phase-out. Returns False if the channel already has one."""
+        with self._lock:
+            cursor = self.conn.execute(
+                "INSERT OR IGNORE INTO phaseouts (profile_id, channel_name, channel_id, started_at, ends_at) "
+                "VALUES (?, ?, ?, ?, ?)",
+                (profile_id, name, channel_id, started_at, ends_at),
+            )
+            self.conn.commit()
+            return cursor.rowcount > 0
+
+    def _phaseout_rows(self, where: str, params: tuple) -> list[dict]:
+        cursor = self.conn.execute(
+            "SELECT profile_id, channel_name, channel_id, started_at, ends_at FROM phaseouts "
+            + where + " ORDER BY ends_at, channel_name",
+            params,
+        )
+        return [
+            {"profile_id": r[0], "channel_name": r[1], "channel_id": r[2],
+             "started_at": r[3], "ends_at": r[4]}
+            for r in cursor.fetchall()
+        ]
+
+    def get_phaseouts(self, profile_id: str = "default") -> list[dict]:
+        """Phase-outs of one profile."""
+        with self._lock:
+            return self._phaseout_rows("WHERE profile_id = ?", (profile_id,))
+
+    def get_all_phaseouts(self) -> list[dict]:
+        """Phase-outs of every profile (for the deadline loop)."""
+        with self._lock:
+            return self._phaseout_rows("", ())
+
+    def cancel_phaseout(self, name_or_handle: str, profile_id: str = "default") -> bool:
+        """End a phase-out early. Matches by channel name or @handle."""
+        with self._lock:
+            cursor = self.conn.execute(
+                "DELETE FROM phaseouts WHERE profile_id = ? AND (channel_name = ? COLLATE NOCASE OR channel_name IN ("
+                "SELECT channel_name FROM channels WHERE handle = ? COLLATE NOCASE AND profile_id = ?))",
+                (profile_id, name_or_handle, name_or_handle, profile_id),
             )
             self.conn.commit()
             return cursor.rowcount > 0

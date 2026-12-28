@@ -137,6 +137,15 @@ class ChildStore:
     def remove_channel(self, name_or_handle):
         return self._store.remove_channel(name_or_handle, profile_id=self.profile_id)
 
+    def start_phaseout(self, name, channel_id, started_at, ends_at):
+        return self._store.start_phaseout(name, channel_id, started_at, ends_at, profile_id=self.profile_id)
+
+    def get_phaseouts(self):
+        return self._store.get_phaseouts(profile_id=self.profile_id)
+
+    def cancel_phaseout(self, name_or_handle):
+        return self._store.cancel_phaseout(name_or_handle, profile_id=self.profile_id)
+
     def delete_channel_videos(self, channel_name, channel_id=""):
         return self._store.delete_channel_videos(channel_name, channel_id, profile_id=self.profile_id)
 

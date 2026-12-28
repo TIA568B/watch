@@ -60,6 +60,20 @@ Allowed channels auto-approve all future videos from that channel. Blocked chann
 | `/channel block @handle` | Auto-deny all videos from a channel |
 | `/channel unblock <name>` | Remove a channel from the blocklist |
 
+## Phase out a channel
+
+Admins only. `/phaseout` removes an allowed channel gradually, so it does not end in a tantrum. For N days (1 to 30, default 1) the child sees a falling share of the channel's videos, from 100% down to 0%. Videos hide in a fixed, shuffled order and a hidden video never comes back. The cut covers the home page, the channel page, search, the toddler view and playing by link. It also covers videos you approved one by one from that channel. Other channels and other children are not affected. Bedtime mode, word filters and time limits still apply on top.
+
+The phase-out ends at local midnight (`watch_limits.timezone`) at the end of day N, counting today as day 1. `1d` ends tonight at 00:00. `2d` ends at 00:00 the day after tomorrow. Then the channel is removed like `/channel unallow`: its entry and its videos are deleted, and you get a message. If the bot was off at that time, the channel is already empty and is removed when the bot starts again.
+
+| Command | What It Does |
+|---------|-------------|
+| `/phaseout <channel> [Nd]` | Start a phase-out. `<channel>` is an `@handle` or the name of an allowed channel. `Nd` is 1d to 30d, default 1d |
+| `/phaseout` | List the channels being phased out, with the end time and the share visible now |
+| `/phaseout cancel <channel>` | End it early. All the channel's videos are back and it stays allowed |
+
+`/channel` shows a phasing-out channel with its end time and the share left. `/channel unallow` and `/channel block` end the phase-out.
+
 ## Filters & Search
 
 | Command | What It Does |
