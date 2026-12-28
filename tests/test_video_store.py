@@ -448,3 +448,46 @@ class TestVideoStoreClose:
     def test_close(self, tmp_path):
         store = VideoStore(db_path=str(tmp_path / "close_test.db"))
         store.close()  # Should not raise
+
+
+class TestPhaseouts:
+    def test_start_get_and_duplicate_refused(self, video_store):
+        video_store.add_channel("Slurry", "allowed", channel_id="UC1")
+        assert video_store.start_phaseout("Slurry", "UC1", 10.0, 20.0, profile_id="default")
+        assert not video_store.start_phaseout("slurry", "UC1", 11.0, 21.0, profile_id="default")
+        rows = video_store.get_phaseouts("default")
+        assert rows == [{"profile_id": "default", "channel_name": "Slurry", "channel_id": "UC1",
+                         "started_at": 10.0, "ends_at": 20.0}]
+
+    def test_profiles_are_separate(self, video_store):
+        video_store.start_phaseout("Slurry", "UC1", 10.0, 20.0, profile_id="a")
+        assert video_store.get_phaseouts("b") == []
+        assert len(video_store.get_all_phaseouts()) == 1
+        assert not video_store.cancel_phaseout("Slurry", profile_id="b")
+
+    def test_cancel_by_name_or_handle(self, video_store):
+        video_store.add_channel("Slurry", "allowed", channel_id="UC1", handle="@slurry")
+        video_store.start_phaseout("Slurry", "UC1", 10.0, 20.0)
+        assert video_store.cancel_phaseout("@slurry")
+        assert video_store.get_phaseouts() == []
+        assert not video_store.cancel_phaseout("Slurry")
+
+    def test_remove_channel_clears_phaseout(self, video_store):
+        video_store.add_channel("Slurry", "allowed", handle="@slurry")
+        video_store.start_phaseout("Slurry", None, 10.0, 20.0)
+        video_store.remove_channel("@slurry")
+        assert video_store.get_phaseouts() == []
+
+    def test_block_clears_phaseout_but_reallow_keeps_it(self, video_store):
+        video_store.add_channel("Slurry", "allowed")
+        video_store.start_phaseout("Slurry", None, 10.0, 20.0)
+        video_store.add_channel("Slurry", "allowed")
+        assert len(video_store.get_phaseouts()) == 1
+        video_store.add_channel("Slurry", "blocked")
+        assert video_store.get_phaseouts() == []
+
+    def test_delete_profile_clears_phaseouts(self, video_store):
+        video_store.create_profile("kid1", "Kid")
+        video_store.start_phaseout("Slurry", None, 10.0, 20.0, profile_id="kid1")
+        video_store.delete_profile("kid1")
+        assert video_store.get_all_phaseouts() == []
