@@ -1,8 +1,10 @@
 """Channel management mixin: /channel command, starter channels, inline callbacks."""
 
 import logging
+import time
 from urllib.parse import quote
 
+from data import phaseout as po
 from bot.ui import Button, Context, Keyboard, Update
 
 from bot.helpers import _md, _answer_bg, _nav_row, _edit_msg, MD
@@ -216,6 +218,22 @@ class ChannelMixin:
     async def _channel_unblock(self, update: Update, args: list[str], store=None) -> None:
         await self._channel_remove(update, args, "unblock", store=store)
 
+    @staticmethod
+    def _remove_allowed_channel(store, channel: str) -> tuple[bool, int]:
+        """Unallow a channel: drop the allowlist entry and its videos. Returns (removed, videos deleted).
+
+        Shared by /channel unallow, its inline button and the /phaseout deadline.
+        """
+        # Look up channel_id before removing (remove_channel deletes the row)
+        ch_id = ""
+        for name, cid, _h, _c in store.get_channels_with_ids("allowed"):
+            if name.lower() == channel.lower():
+                ch_id = cid or ""
+                break
+        if not store.remove_channel(channel):
+            return False, 0
+        return True, store.delete_channel_videos(channel, channel_id=ch_id)
+
     async def _channel_remove(self, update: Update, args: list[str], verb: str, store=None) -> None:
         """Remove a channel from allow/block list."""
         s = store or self.video_store
@@ -224,18 +242,11 @@ class ChannelMixin:
             await update.effective_message.reply_text(self.tr("Usage: /channel {verb} <channel name>", verb=verb))
             return
         channel = " ".join(args)
-        # Look up channel_id before removing (remove_channel deletes the row)
-        ch_id = ""
-        status = "allowed" if verb == "unallow" else "blocked"
-        for name, cid, _h, _c in s.get_channels_with_ids(status):
-            if name.lower() == channel.lower():
-                ch_id = cid or ""
-                break
-        if s.remove_channel(channel):
-            if verb == "unallow":
-                deleted = s.delete_channel_videos(channel, channel_id=ch_id)
-            else:
-                deleted = 0
+        if verb == "unallow":
+            removed, deleted = self._remove_allowed_channel(s, channel)
+        else:
+            removed, deleted = s.remove_channel(channel), 0
+        if removed:
             if self.on_channel_change:
                 self.on_channel_change(pid)
             label = "Removed from allowlist" if verb == "unallow" else "Unblocked"
@@ -346,6 +357,8 @@ class ChannelMixin:
         label = self.tr("Allowed") if status == "allowed" else self.tr("Blocked")
         lines = [f"**{label} {self.tr('Channels')}** ({total})\n"]
         buttons = []
+        phaseouts = s.get_phaseouts() if status == "allowed" else []
+        now = time.time()
         for ch, cid, handle, cat in page_entries:
             cat_tag = f" [{self.cat_label(cat, short=True)}]" if cat else ""
             if cid:
@@ -355,7 +368,10 @@ class ChannelMixin:
             else:
                 url = f"https://www.youtube.com/results?search_query={quote(ch)}"
             handle_tag = f" `{handle}`" if handle else ""
-            lines.append(f"  [{ch}]({url}){handle_tag}{cat_tag}")
+            fading = po.match(phaseouts, ch, cid)
+            fade_tag = self.tr(" ⏳ ends {when} · {pct}% left", when=self._phaseout_when(fading["ends_at"]),
+                               pct=po.visible_pct(now, fading["started_at"], fading["ends_at"])) if fading else ""
+            lines.append(f"  [{ch}]({url}){handle_tag}{cat_tag}{fade_tag}")
             btn_label = self.tr("Unallow: {name}", name=ch) if status == "allowed" else self.tr("Unblock: {name}", name=ch)
             btn_action = "unallow" if status == "allowed" else "unblock"
             # Keep callback_data short (reply codes store it); truncate channel name
@@ -424,26 +440,25 @@ class ChannelMixin:
         """Handle unallow/unblock inline button press."""
         cs = self._child_store(profile_id)
         # Resolve possibly-truncated callback name to full channel name
-        ch_id = ""
         ch_rows = cs.get_channels_with_ids(
             "allowed" if action == "unallow" else "blocked"
         )
         resolved_name = ch_name
-        for name, cid, _h, _c in ch_rows:
+        for name, _cid, _h, _c in ch_rows:
             if name.lower() == ch_name.lower():
                 resolved_name = name
-                ch_id = cid or ""
                 break
         else:
             # Exact match failed — try prefix match (truncated callback_data)
-            for name, cid, _h, _c in ch_rows:
+            for name, _cid, _h, _c in ch_rows:
                 if name.lower().startswith(ch_name.lower()):
                     resolved_name = name
-                    ch_id = cid or ""
                     break
-        if cs.remove_channel(resolved_name):
-            if action == "unallow":
-                cs.delete_channel_videos(resolved_name, channel_id=ch_id)
+        if action == "unallow":
+            removed, _deleted = self._remove_allowed_channel(cs, resolved_name)
+        else:
+            removed = cs.remove_channel(resolved_name)
+        if removed:
             if self.on_channel_change:
                 self.on_channel_change(profile_id)
             _answer_bg(query, self.tr("Removed: {name}", name=resolved_name))

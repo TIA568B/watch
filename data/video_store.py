@@ -1075,9 +1075,8 @@ class VideoStore:
         """End a phase-out early. Matches by channel name or @handle."""
         with self._lock:
             cursor = self.conn.execute(
-                "DELETE FROM phaseouts WHERE profile_id = ? AND channel_name IN ("
-                "SELECT channel_name FROM channels WHERE "
-                "(channel_name = ? COLLATE NOCASE OR handle = ? COLLATE NOCASE) AND profile_id = ?)",
+                "DELETE FROM phaseouts WHERE profile_id = ? AND (channel_name = ? COLLATE NOCASE OR channel_name IN ("
+                "SELECT channel_name FROM channels WHERE handle = ? COLLATE NOCASE AND profile_id = ?))",
                 (profile_id, name_or_handle, name_or_handle, profile_id),
             )
             self.conn.commit()

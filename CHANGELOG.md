@@ -9,6 +9,7 @@
 - Home Assistant integration renamed to Watch (0.2.0). The integration domain is now `watch` (was `kidsafe`), the folder is `custom_components/watch`, services are `watch.*`, and the card is `custom:watch-card` (`watch-card.js`). Nobody had installed it yet, so there is no migration. README and `docs/home-assistant.md` carry the Add to Home Assistant (HACS) and config-flow buttons.
 
 **Added**
+- `/phaseout <channel> [Nd]`: remove an allowed channel gradually. For N days (1 to 30, default 1) the child sees a falling share of its videos, then at local midnight the channel is removed like `/channel unallow`. `/phaseout` lists them, `/phaseout cancel <channel>` ends one early. See `docs/bot-commands.md`.
 - Home Assistant integration: a token-protected API (`GET /api/ha/state`, `POST /api/ha/command`), a player link (`POST /api/player/sync`) so Home Assistant can read what plays and send pause, play and skip, a custom integration with a media player per profile, and a Lovelace card (`homeassistant/`, for HACS too). Off until `BRG_HA_TOKEN_FILE` is set. See `docs/home-assistant.md`.
 - Toddler view: a Search button in the top bar opens emoji tiles (dog, baby, cat, bus, car, nature, nursery, school, park, pig, bed, doctor, monkey, dentist, potty, swimming, splash, vegan, sandpit, beach, bath, horse, sea horse). A tile lists the approved videos whose title or channel name matches. Read-only: nothing is requested, logged or fetched from YouTube.
 

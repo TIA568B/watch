@@ -12,6 +12,7 @@ import html
 import re
 
 import pytest
+from types import SimpleNamespace
 import httpx
 from unittest.mock import AsyncMock
 
@@ -689,9 +690,10 @@ class TestWatchPage:
         for vid, chan, cid in (("phaseSlur01", "Slurry", "UCslurry"), ("phaseOthr01", "Other", "UCother")):
             cs.add_video(video_id=vid, title="T", channel_name=chan, channel_id=cid)
             cs.update_status(vid, "approved")
-        cs.start_phaseout("Slurry", "UCslurry", now - 100, now + 100)
-        assert auth_client.get("/watch/phaseSlur01", follow_redirects=False).status_code in (200, 303)
-        monkeypatch.setattr("web.playback.time.time", lambda: now + 200)    # past the end: all hidden
+        cs.start_phaseout("Slurry", "UCslurry", now - 1, now + 1_000_000)   # share is about 100%
+        assert auth_client.get("/watch/phaseSlur01", follow_redirects=False).status_code == 200
+        # Only the playback module sees the later time: the login session keeps its real clock.
+        monkeypatch.setattr("web.playback.time", SimpleNamespace(time=lambda: now + 2_000_000))   # past the end
         r = auth_client.get("/watch/phaseSlur01", follow_redirects=False)
         assert r.status_code == 303 and r.headers["location"] == "/"
         assert auth_client.get("/watch/phaseOthr01", follow_redirects=False).status_code == 200
