@@ -204,12 +204,14 @@ async def toddler_search(request: Request):
     profile = _profile(request)
     if not profile or not profile.get("toddler_mode"):
         return JSONResponse({"error": "not_found"}, status_code=404)
-    _, asleep = playable_videos(request.app.state, get_child_store(request))
+    videos, asleep = playable_videos(request.app.state, get_child_store(request))
     if asleep:
         return JSONResponse({"sleep": True})
     locale = normalize_locale(getattr(request.app.state, "locale", "en"))
+    live = [s for s in SEARCH_TERMS if any(matches(s, v) for v in videos)]   # no tile that opens an empty screen
+    random.shuffle(live)                                                       # a fresh order each visit
     return JSONResponse({"terms": [{"id": s.id, "emoji": s.emoji, "image": s.image, "label": t(locale, s.label)}
-                                   for s in SEARCH_TERMS]})
+                                   for s in live]})
 
 
 @router.get("/toddler/search/videos")
