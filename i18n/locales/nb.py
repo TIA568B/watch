@@ -317,6 +317,7 @@ TRANSLATIONS: dict[str, str] = {
     "Bath": "Bad",
     "Horse": "Hest",
     "Sea horse": "Sjøhest",
+    "Recycling": "Gjenvinning",
     "0 channels": "0 kanaler",
     "disabled": "deaktivert",
     "enabled": "aktivert",
