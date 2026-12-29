@@ -618,17 +618,31 @@ def test_search_match_rules(term, video, hit):
     assert matches(term_by_id(term), video) is hit
 
 
-def test_search_terms_are_listed_in_order_and_translated(store):
+def _one_video_per_term(store):
+    from web.search_terms import SEARCH_TERMS
+    _titled(store, [(f"t{i:010d}", f"A {s.words[0]} video", "A") for i, s in enumerate(SEARCH_TERMS)])
+
+
+def test_search_terms_are_translated_and_shuffled(store):
+    _one_video_per_term(store)
     c = _client(store)
-    d = c.get("/toddler/search").json()
-    assert [(t["id"], t["emoji"], t["label"]) for t in d["terms"]][:3] == [
-        ("dog", "🐶", "Dog"), ("baby", "👶", "Baby"), ("cat", "🐱", "Cat")]
-    assert len(d["terms"]) == 23
+    orders = {tuple(t["id"] for t in c.get("/toddler/search").json()["terms"]) for _ in range(8)}
+    assert len(orders) > 1
+    assert all(len(o) == 23 and set(o) == set(next(iter(orders))) for o in orders)
     c.app.state.locale = "nb"
-    assert [t["label"] for t in c.get("/toddler/search").json()["terms"]] == [
+    assert sorted(t["label"] for t in c.get("/toddler/search").json()["terms"]) == sorted([
         "Hund", "Baby", "Katt", "Buss", "Bil", "Natur", "Barnehage", "Skole", "Park",
         "Gris", "Seng", "Lege", "Ape", "Tannlege", "Potte", "Svømming", "Plask", "Vegansk",
-        "Sandkasse", "Strand", "Bad", "Hest", "Sjøhest"]
+        "Sandkasse", "Strand", "Bad", "Hest", "Sjøhest"])
+
+
+def test_search_skips_terms_with_nothing_to_play(store):
+    _titled(store, [("dog00000001", "A dog", "A")])
+    _titled(store, [("cat00000001", "A cat", "A")], status="denied")
+    c = _client(store)
+    d = c.get("/toddler/search").json()["terms"]
+    assert [t["id"] for t in d] == ["dog"]
+    assert d[0]["emoji"] == "🐶"
 
 
 def test_search_endpoints_need_a_toddler_profile_and_a_known_term(store):
