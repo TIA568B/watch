@@ -40,6 +40,7 @@ SEARCH_TERMS: tuple[SearchTerm, ...] = (
     # There is no sea horse emoji: the tile shows a picture, with a fish as the fallback.
     SearchTerm("seahorse", "🐠", "Sea horse", ("seahorse", "sea horse", "sjøhest", "sjøhester"),
                image="/static/search/seahorse.png"),
+    SearchTerm("recycling", "♻️", "Recycling", ("recycling", "recycle", "recycled", "gjenvinning", "resirkulering")),
 )
 
 _ID_RE = re.compile(r"[a-z0-9-]+")
