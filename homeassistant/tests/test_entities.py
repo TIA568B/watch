@@ -6,7 +6,7 @@ import aiohttp
 import pytest
 import voluptuous as vol
 from homeassistant.const import ATTR_ENTITY_ID
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import async_fire_time_changed
@@ -69,6 +69,55 @@ async def test_kill_switch(hass, entry, mock_api):
     assert value(hass, switch) == "on"
 
 
+async def test_break_switches(hass, entry, mock_api):
+    await setup_entry(hass, entry, mock_api)
+    eat, dress = "switch.watch_meal_time", "switch.watch_getting_dressed"
+    assert value(hass, eat) == value(hass, dress) == "off"
+    mock_api.post(COMMAND_URL, json={"ok": True})
+    for switch, name in ((eat, "eat"), (dress, "dress")):
+        await hass.services.async_call("switch", "turn_on", {ATTR_ENTITY_ID: switch}, blocking=True)
+        assert mock_api.mock_calls[-1][2] == {"command": "break_start", "break_name": name}
+        await hass.services.async_call("switch", "turn_off", {ATTR_ENTITY_ID: switch}, blocking=True)
+        assert mock_api.mock_calls[-1][2] == {"command": "break_end", "break_name": name}
+    serve(mock_api, make_state("paused", **{"break": "dress"}))
+    await entry.runtime_data.async_refresh()
+    assert value(hass, eat) == "off" and value(hass, dress) == "on"
+    assert hass.states.get("media_player.kid").attributes["break"] == "dress"
+
+
+async def test_break_services(hass, entry, mock_api):
+    await setup_entry(hass, entry, mock_api)
+    mock_api.post(COMMAND_URL, json={"ok": True})
+    await hass.services.async_call("watch", "start_break", {"break_name": "eat"}, blocking=True)
+    assert mock_api.mock_calls[-1][2] == {"command": "break_start", "break_name": "eat"}
+    await hass.services.async_call("watch", "end_break", {}, blocking=True)
+    assert mock_api.mock_calls[-1][2] == {"command": "break_end"}
+    with pytest.raises(vol.Invalid):
+        await hass.services.async_call("watch", "start_break", {"break_name": "nap"}, blocking=True)
+
+
+async def test_breaks_on_an_older_server(hass, entry, mock_api):
+    """A server without breaks in its API: the switches are unavailable, the rest works."""
+    body = make_state()
+    del body["break"]
+    await setup_entry(hass, entry, mock_api, body)
+    assert value(hass, "switch.watch_meal_time") == "unavailable"
+    assert value(hass, "switch.watch_app_closed") == "off"
+    assert "break" not in hass.states.get("media_player.kid").attributes
+    calls = len(mock_api.mock_calls)
+    with pytest.raises(ServiceValidationError, match="too old"):
+        await hass.services.async_call("watch", "start_break", {"break_name": "eat"}, blocking=True)
+    assert len(mock_api.mock_calls) == calls
+
+
+async def test_bedtime_sensor(hass, entry, mock_api):
+    await setup_entry(hass, entry, mock_api)
+    assert value(hass, "sensor.watch_bedtime") == "18:30"
+    serve(mock_api, make_state(bedtime_time=None))
+    await entry.runtime_data.async_refresh()
+    assert value(hass, "sensor.watch_bedtime") == "off"
+
+
 async def test_services(hass, entry, mock_api):
     await setup_entry(hass, entry, mock_api)
     mock_api.post(COMMAND_URL, json={"ok": True})
@@ -113,7 +162,7 @@ async def test_card_is_served_and_loaded_with_a_version(hass, entry, mock_api, c
     (configs,) = card.paths.call_args.args
     assert configs[0].url_path == "/watch/watch-card.js"
     assert configs[0].path.endswith("frontend/watch-card.js")
-    card.add_js.assert_called_once_with(hass, "/watch/watch-card.js?v=0.2.0")
+    card.add_js.assert_called_once_with(hass, "/watch/watch-card.js?v=0.3.0")
 
 
 async def test_removing_the_entry_removes_devices_and_entities(hass, entry, mock_api):

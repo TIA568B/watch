@@ -174,7 +174,7 @@ def test_state_idle(ha, store):
     assert d["api_version"] == 1 and d["server_time"].endswith("Z")
     assert d["killed"] is False and d["killed_until"] is None
     assert d["timer"] == "none" and d["timer_ends_at"] is None
-    assert d["pending_count"] == 2
+    assert d["pending_count"] == 2 and d["break"] is None
     assert d["bedtime_mode"] is False and d["bedtime_time"] is None
     p = d["profiles"][0]
     assert p["id"] == "kid" and p["name"] == "Kid" and p["toddler"] is True
@@ -376,6 +376,38 @@ def test_timer_matches_chat_settings(ha, store):
     assert at and until and int(until) > int(at)       # same two settings /timer 5m writes
     assert cmd(ha, "timer_cancel").json() == {"ok": True}
     assert ps.timer_state(store)[0] == "none"
+
+
+@pytest.mark.parametrize("name", list(ps.BREAKS))
+def test_break_start_and_end_match_chat(ha, store, name):
+    assert cmd(ha, "break_start", break_name=name).json() == {"ok": True, "break": name}
+    assert ps.current_break(store) == name and get_state(ha).json()["break"] == name
+    assert cmd(ha, "break_end", break_name=name).json() == {"ok": True, "break": None}
+    assert ps.current_break(store) == "" and get_state(ha).json()["break"] is None
+
+
+def test_break_end_leaves_another_break_alone_unless_unnamed(ha, store):
+    cmd(ha, "break_start", break_name="eat")
+    cmd(ha, "break_start", break_name="dress")       # one at a time: dress replaces eat
+    assert cmd(ha, "break_end", break_name="eat").json() == {"ok": True, "break": "dress"}
+    assert ps.current_break(store) == "dress"
+    assert cmd(ha, "break_end").json() == {"ok": True, "break": None}
+
+
+def test_break_start_needs_a_known_name(ha, store):
+    assert cmd(ha, "break_start").status_code == 422
+    assert cmd(ha, "break_start", break_name="nap").status_code == 422
+    assert ps.current_break(store) == ""
+
+
+def test_play_and_skip_are_refused_during_a_break_but_pause_is_not(ha, app, store, monkeypatch):
+    auto_ack(app, monkeypatch)
+    report(app)
+    ps.set_break(store, "eat")
+    for name in ("play", "skip_random"):
+        r = cmd(ha, name, profile="kid")
+        assert r.status_code == 409 and r.json() == {"ok": False, "reason": "break"}
+    assert cmd(ha, "pause", profile="kid").json()["ok"] is True
 
 
 def test_kill_matches_chat_settings(ha, store):

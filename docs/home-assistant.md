@@ -1,6 +1,6 @@
 # Home Assistant
 
-See what a child is watching from Home Assistant (HA), and send a few commands: pause or play, a random video, a sleep timer, close the app (`/kill`).
+See what a child is watching from Home Assistant (HA), and send a few commands: pause or play, a random video, a sleep timer, a break (`/eat`, `/dress`), close the app (`/kill`).
 
 **LAN or tailnet only.** The API is protected by a token, but it is not built for the open internet. Reach it over your home network or Tailscale. Do not publish it.
 
@@ -12,9 +12,9 @@ See what a child is watching from Home Assistant (HA), and send a few commands: 
 ```
 
 - The player page reports its state to the server every 3 seconds and when it changes. The reply can carry one command: `pause`, `play` or `skip`. This is the only way to reach a YouTube player inside a child's browser.
-- HA reads the state and posts commands. `timer`, `kill` and `bonus_minutes` write the same settings as the chat commands `/timer`, `/kill` and `/time add`, so a change in one shows in the other.
+- HA reads the state and posts commands. `timer`, `kill`, `break_start` and `bonus_minutes` write the same settings as the chat commands `/timer`, `/kill`, `/eat` or `/dress`, and `/time add`, so a change in one shows in the other.
 - Player state is held in memory. A restart of Watch makes every profile `idle` until a player reports again.
-- Updates are **polled**. HA asks every 10 seconds while something plays and every 60 seconds otherwise. Watch does not push updates.
+- Updates are **polled**. HA asks every 10 seconds while something plays or a break is on and every 60 seconds otherwise. Watch does not push updates.
 
 ## 1. Create the token
 
@@ -63,7 +63,7 @@ curl -s -H "Authorization: Bearer $TOKEN" https://watch.example.ts.net/api/ha/st
 {
   "api_version": 1, "server_time": "2026-12-23T21:10:04Z",
   "killed": false, "killed_until": null,
-  "timer": "running", "timer_ends_at": "2026-12-23T21:40:00Z",
+  "timer": "running", "timer_ends_at": "2026-12-23T21:40:00Z", "break": null,
   "pending_count": 2, "bedtime_mode": false, "bedtime_time": "18:30",
   "profiles": [{
     "id": "kid", "name": "Kid", "toddler": true, "state": "playing",
@@ -82,6 +82,7 @@ curl -s -H "Authorization: Bearer $TOKEN" https://watch.example.ts.net/api/ha/st
 - `session_seconds` counts played time only, not paused time. A session ends after 10 minutes without playing. Skipping to another video keeps it.
 - `remaining_seconds` is the tighter of the daily budget (the video's category budget when it has one) and a running timer. `null` means no limit.
 - The `timer` is **global**: it stops every profile, as `/timer` does in chat. `timer` is `none`, `running` or `done`.
+- `break` is the break in progress for every toddler player: `eat`, `dress` or `null`.
 - Never included: PIN, avatar, search history, approval details.
 
 ### `POST /api/ha/command`
@@ -99,11 +100,13 @@ curl -s -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/
 | `timer_cancel` | | Same as `/timer off` |
 | `kill` | `minutes` 1 to 1440 (default 30) | Same as `/kill 30m`. Global |
 | `kill_off` | | Same as `/kill off` |
+| `break_start` | `break_name`: `eat` or `dress` | Same as `/eat` or `/dress`, without the poll in chat. Global. Replaces a running break |
+| `break_end` | `break_name` (optional) | Ends the break. With a name, only when that one is in progress |
 | `bonus_minutes` | `profile`, `minutes` 1 to 480 | Same as `/time add 15` |
 
-Answers: `200 {"ok": true}`. `404` unknown profile. `409 {"ok": false, "reason": "idle" | "killed" | "nothing_playable"}`. `422` for a missing or out-of-range value. `504 {"ok": false, "reason": "not_delivered"}` when the player did not pick the command up within 4 seconds.
+Answers: `200 {"ok": true}`. `404` unknown profile. `409 {"ok": false, "reason": "idle" | "killed" | "break" | "nothing_playable"}`. `422` for a missing or out-of-range value. `504 {"ok": false, "reason": "not_delivered"}` when the player did not pick the command up within 4 seconds.
 
-Limits are not bypassed. `play` only resumes the player: a spent daily budget, a running-out `/timer`, `/kill`, the schedule window and bedtime mode still stop it. `skip_random` uses the same rules as the toddler shuffle.
+Limits are not bypassed. `play` only resumes the player: a spent daily budget, a running-out `/timer`, `/kill`, the schedule window and bedtime mode still stop it. During a break `play` and `skip_random` are refused. `skip_random` uses the same rules as the toddler shuffle.
 
 ## 3. The Home Assistant integration
 
@@ -127,9 +130,9 @@ Then **Settings, Devices & services, Add integration, Watch**, and enter:
 
 The token is stored in HA's config entry (HA does not encrypt it). Errors: `The server refused this token`, `Cannot reach the server`, `The server answers, but its Home Assistant API is off`.
 
-You get a device per profile (a `media_player`, sensors for session length, watched today and time left, a random-video button) and a **Watch** device (sleep timer end, requests waiting, bedtime mode, app closed, a cancel-timer button, and an **App closed** switch: on closes the app for 30 minutes, off opens it). Learning and fun time left are sensors per profile, off by default.
+You get a device per profile (a `media_player`, sensors for session length, watched today and time left, a random-video button) and a **Watch** device (sleep timer end, requests waiting, the bedtime setting, bedtime mode, app closed, a cancel-timer button, and three switches). **App closed**: on closes the app for 30 minutes, off opens it. **Meal time** and **Getting dressed**: on starts the `/eat` or `/dress` break, off ends it; one runs at a time. Learning and fun time left are sensors per profile, off by default.
 
-Services: `watch.set_timer`, `watch.kill`, `watch.cancel_timer` and `watch.add_bonus_minutes` (aimed at a profile's media player).
+Services: `watch.set_timer`, `watch.kill`, `watch.cancel_timer`, `watch.start_break`, `watch.end_break` and `watch.add_bonus_minutes` (aimed at a profile's media player).
 
 Removing the integration in the HA UI removes its devices and entities.
 
@@ -150,7 +153,7 @@ type: custom:watch-card
 entity: media_player.kid
 ```
 
-It shows the thumbnail, title, channel, a progress bar (`30:00 / 60:00`), the session length and the time left. Buttons: pause or play, random video, sleep timer (15, 30, 60 min, cancel) and close the app (asks to confirm). It calls HA services only and holds no token. When the profile is idle or the app is closed it says so and disables play, pause and random.
+It shows the thumbnail, title, channel, a progress bar (`30:00 / 60:00`), the session length and the time left. Buttons: pause or play, random video, sleep timer (15, 30, 60 min, cancel), the breaks (Eat, Get dressed; press the running one to end it) and close the app (asks to confirm). It calls HA services only and holds no token. When the profile is idle or the app is closed it says so and disables play, pause and random.
 
 If the card does not appear after an update, reload the browser page (the file is loaded with a `?v=` version).
 
@@ -160,6 +163,7 @@ If the card does not appear after an update, reload the browser page (the file i
 - [ ] Pause and play from the card: the tablet follows within about 3 seconds
 - [ ] Random video: the tablet opens another video
 - [ ] Sleep timer 15, 30, 60 and cancel
+- [ ] Eat and Get dressed: the tablet shows the screen, play and random are disabled, the button changes to End, and the video carries on after it
 - [ ] Close the app: asks to confirm, then the card says "App closed until HH:MM". Turn it on again with the switch
 - [ ] Idle (close the player): "Not playing", buttons disabled
 - [ ] Light and dark theme

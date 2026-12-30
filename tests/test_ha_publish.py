@@ -36,7 +36,7 @@ def test_layout_and_stale_files(tmp_path):
 
 def test_manifest_is_ready_for_hacs():
     m = json.loads((HA / "custom_components/watch/manifest.json").read_text())
-    assert m["domain"] == "watch" and m["version"] == "0.2.0" and m["codeowners"] == ["@TIA568B"]
+    assert m["domain"] == "watch" and m["version"] == "0.3.0" and m["codeowners"] == ["@TIA568B"]
     assert m["documentation"].startswith("https://github.com/TIA568B/hawatch")
     assert m["issue_tracker"].startswith("https://github.com/TIA568B/hawatch")
     assert m["requirements"] == [] and m["iot_class"] == "local_polling" and m["config_flow"] is True

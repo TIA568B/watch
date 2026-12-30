@@ -135,7 +135,7 @@ These apply to every child at once.
 | `/eat` | Meal time, for the toddler view only: every toddler player pauses and shows EAT! with a plate. The bot asks "Are they eating again?" in a poll. Yes, or `/eat` again, ends it; No asks again. A video that was playing carries on where it stopped. |
 | `/dress` | The same, with GET DRESSED and a shirt. The poll asks "Are they dressed?". `/dress` replaces a running `/eat`. |
 
-Home Assistant can do the same from a dashboard: its timer, close-the-app and bonus-minutes controls write the same settings as `/timer`, `/kill` and `/time add`. See [home-assistant.md](home-assistant.md).
+Home Assistant can do the same from a dashboard: its timer, break, close-the-app and bonus-minutes controls write the same settings as `/timer`, `/eat`, `/dress`, `/kill` and `/time add`. A break started there sends no poll. See [home-assistant.md](home-assistant.md).
 
 <img src="screenshots/tablet-toddler-eat.png" alt="The toddler view during /eat: a plate and the word EAT!" width="400">
 

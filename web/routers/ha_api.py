@@ -1,7 +1,7 @@
 """Home Assistant API: what the players are doing, and a few commands. Bearer token only (web/ha_auth.py).
 
 Nothing here is reachable with a child's session, and nothing returns a PIN, avatar, search
-history or approval detail. The timer and /kill are global, as in chat.
+history or approval detail. The timer, /kill and the breaks (/eat, /dress) are global, as in chat.
 """
 
 import asyncio
@@ -107,6 +107,7 @@ async def ha_state(request: Request):
         "server_time": _iso(now),
         "killed": bool(killed_until), "killed_until": _iso(killed_until),
         "timer": timer, "timer_ends_at": _iso(timer_at) if timer == "running" else None,
+        "break": playback_stop.current_break(vs) or None,       # "eat", "dress" or null
         "pending_count": sum(len(vs.get_pending(p["id"])) for p in profiles),
         "bedtime_mode": bool(first and bedtime_on(state, first)),
         "bedtime_time": bedtime.get_bedtime(vs),
@@ -117,9 +118,10 @@ async def ha_state(request: Request):
 
 class HaCommand(BaseModel):
     command: Literal["pause", "play", "skip_random", "timer", "timer_cancel",
-                     "kill", "kill_off", "bonus_minutes"]
+                     "kill", "kill_off", "bonus_minutes", "break_start", "break_end"]
     profile: str | None = Field(None, max_length=64)
     minutes: int | None = Field(None, ge=1, le=1440)
+    break_name: Literal["eat", "dress"] | None = None       # the keys of playback_stop.BREAKS
 
 
 def _refuse(status: int, reason: str) -> JSONResponse:
@@ -168,6 +170,8 @@ async def ha_command(request: Request, body: HaCommand):
     if name in ("pause", "play", "skip_random"):
         if playback_stop.paused_until(vs):
             return _refuse(409, "killed")
+        if name != "pause" and playback_stop.current_break(vs):
+            return _refuse(409, "break")
         if state.players.view(profile).status == "idle":
             return _refuse(409, "idle")
         if name != "skip_random":
@@ -194,6 +198,16 @@ async def ha_command(request: Request, body: HaCommand):
     if name == "kill_off":
         playback_stop.clear_pause(vs)
         return JSONResponse({"ok": True}, headers=NO_STORE)
+    if name == "break_start":
+        if body.break_name is None:
+            raise HTTPException(status_code=422, detail="break_name")
+        playback_stop.set_break(vs, body.break_name)       # replaces the other break, as in chat
+        return JSONResponse({"ok": True, "break": body.break_name}, headers=NO_STORE)
+    if name == "break_end":
+        # A named break ends only when it is the one in progress: HA may be a poll behind.
+        if body.break_name in (None, playback_stop.current_break(vs)):
+            playback_stop.set_break(vs, "")
+        return JSONResponse({"ok": True, "break": playback_stop.current_break(vs) or None}, headers=NO_STORE)
     # bonus_minutes: the same limits as /time add
     if minutes is None or minutes > 480:
         raise HTTPException(status_code=422, detail="minutes")

@@ -21,7 +21,7 @@ def make_state(profile_state: str = "playing", **over: Any) -> dict[str, Any]:
     """A /api/ha/state body with one profile, shaped like the server's."""
     body: dict[str, Any] = {
         "api_version": 1, "server_time": "2026-12-23T21:10:04Z",
-        "killed": False, "killed_until": None,
+        "killed": False, "killed_until": None, "break": None,
         "timer": "running", "timer_ends_at": "2026-12-23T21:40:00Z",
         "pending_count": 2, "bedtime_mode": False, "bedtime_time": "18:30",
         "profiles": [{

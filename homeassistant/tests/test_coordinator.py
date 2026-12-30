@@ -22,6 +22,9 @@ async def test_interval_follows_playing(hass, entry, mock_api):
     serve(mock_api, make_state("paused"))
     await coordinator.async_refresh()
     assert coordinator.update_interval == POLL_IDLE
+    serve(mock_api, make_state("paused", **{"break": "eat"}))
+    await coordinator.async_refresh()
+    assert coordinator.update_interval == POLL_PLAYING
 
 
 async def test_refresh_two_seconds_after_a_command(hass, entry, mock_api):
