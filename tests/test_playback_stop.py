@@ -115,13 +115,51 @@ def test_kill_command(store):
     assert not ps.paused_until(store)
 
 
-def test_eat_command_toggles(store):
+def test_eat_command_asks_a_poll_and_toggles(store):
     bot = _bot(store)
-    r = _run(bot, "eat")[0]
-    assert "EAT!" in r and "/eat again" in r and ps.eat_on(store)
+    msg = SimpleNamespace(replies=[], markups=[])
+
+    async def reply_text(text, reply_markup=None, **_kw):
+        msg.replies.append(text)
+        msg.markups.append(reply_markup)
+    msg.reply_text = reply_text
+    update = SimpleNamespace(effective_chat=SimpleNamespace(id=ADMIN), effective_user=SimpleNamespace(id=ADMIN),
+                             effective_message=msg, message=msg, callback_query=None)
+    asyncio.run(bot._cmd_eat(update, SimpleNamespace(args=[])))
+    assert ps.eat_on(store) and "Are they eating again?" in msg.replies[0]
+    kb = msg.markups[0]
+    assert kb.question == "Are they eating again?"
+    assert [(b.text, b.callback_data) for b in kb.inline_keyboard[0]] == [("Yes", "eat:yes"), ("No", "eat:no")]
     assert _run(bot, "eat")[0].startswith("Meal time is over") and not ps.eat_on(store)
     _run(bot, "eat", user="999")
     assert not ps.eat_on(store)
+
+
+def _vote(bot, choice):
+    q = SimpleNamespace(edits=[])
+
+    async def edit_message_text(text="", reply_markup=None, **_kw):
+        q.edits.append((text, reply_markup))
+    q.edit_message_text = edit_message_text
+    asyncio.run(bot._cb_eat(q, choice))
+    return q.edits[-1]
+
+
+def test_eat_poll_no_asks_again_and_yes_ends_it(store):
+    bot = _bot(store)
+    ps.set_eat(store, True)
+    text, kb = _vote(bot, "no")
+    assert "Are they eating again?" in text and kb.question == "Are they eating again?" and ps.eat_on(store)
+    text, kb = _vote(bot, "yes")
+    assert text.startswith("Meal time is over") and kb is None and not ps.eat_on(store)
+    assert _vote(bot, "no")[0] == "Meal time is already over."
+
+
+def test_eat_vote_goes_through_the_callback_route(store):
+    from bot.callback_router import match_route
+    route, args = match_route(BrainRotGuardBot._CALLBACK_ROUTES, ["eat", "yes"])
+    assert route.handler == "_cb_eat" and list(args) == ["yes"]
+    assert match_route(BrainRotGuardBot._CALLBACK_ROUTES, ["eat", "maybe"]) is None
 
 
 def test_commands_need_admin(store):

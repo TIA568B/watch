@@ -2,7 +2,7 @@
 
 import time
 
-from bot.ui import Context, Update
+from bot.ui import Button, Context, Keyboard, Update
 from data import bedtime as bt
 from utils import resolve_setting
 from data import playback_stop as ps
@@ -69,16 +69,39 @@ class StopsMixin:
         await reply(f"The app is closed for every child for {ps.format_duration(seconds)}, until {ps.clock(until, tz)}. "
                     "Anything playing stops within a few seconds.\nOpen it again: /kill off")
 
+    EAT_QUESTION = "Are they eating again?"
+
+    def _eat_poll(self) -> Keyboard:
+        """Yes ends meal time; No asks again."""
+        return Keyboard([[Button("Yes", callback_data="eat:yes"), Button("No", callback_data="eat:no")]],
+                        question=self.EAT_QUESTION)
+
     async def _cmd_eat(self, update: Update, context: Context) -> None:
-        """/eat pauses every toddler player with EAT! on screen. /eat again lets videos play."""
+        """/eat pauses every toddler player with EAT! on screen and asks when they are eating again.
+        Yes, or /eat again, ends it."""
         if not await self._require_admin(update):
             return
         reply = update.effective_message.reply_text
         store = self.video_store
-        on = not ps.eat_on(store)
-        ps.set_eat(store, on)
-        await reply("Meal time. Videos pause and show EAT! within a few seconds.\nSend /eat again to end it."
-                    if on else "Meal time is over. Videos can play again.")
+        if ps.eat_on(store):
+            ps.set_eat(store, False)
+            await reply("Meal time is over. Videos can play again.")
+            return
+        ps.set_eat(store, True)
+        await reply("Meal time. Videos pause and show EAT! within a few seconds.\n" + self.EAT_QUESTION,
+                    reply_markup=self._eat_poll())
+
+    async def _cb_eat(self, query, choice: str) -> None:
+        """A vote on the meal-time poll."""
+        store = self.video_store
+        if not ps.eat_on(store):
+            await query.edit_message_text("Meal time is already over.")
+            return
+        if choice == "yes":
+            ps.set_eat(store, False)
+            await query.edit_message_text("Meal time is over. Videos can play again.")
+        else:
+            await query.edit_message_text("Still meal time.\n" + self.EAT_QUESTION, reply_markup=self._eat_poll())
 
     async def _cmd_bedtime(self, update: Update, context: Context) -> None:
         if not await self._require_admin(update):
