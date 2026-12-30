@@ -622,8 +622,21 @@ def test_search_match_rules(term, video, hit):
     assert matches(term_by_id(term), video) is hit
 
 
+def _one_video_per_term(store):
+    from web.search_terms import SEARCH_TERMS
+    _titled(store, [(f"t{i:010d}", f"A {s.words[0]} video", "A") for i, s in enumerate(SEARCH_TERMS)])
+
+
+def test_search_skips_terms_with_nothing_to_play(store):
+    _titled(store, [("dog00000001", "A dog", "A")])
+    _titled(store, [("cat00000001", "A cat", "A")], status="denied")
+    c = _client(store)
+    assert [t["id"] for t in c.get("/toddler/search").json()["terms"]] == ["dog"]
+
+
 def test_search_terms_are_all_listed_in_a_new_order_each_load_and_translated(store):
     from web.search_terms import SEARCH_TERMS
+    _one_video_per_term(store)
     c = _client(store)
     orders = [tuple(t["id"] for t in c.get("/toddler/search").json()["terms"]) for _ in range(8)]
     assert len(set(orders)) > 1
@@ -812,6 +825,8 @@ def test_replay_icon_only_when_ended_and_late_ended_is_ignored():
     assert ".tp-icon-replay, .tp-icon-pause { display: none; }" in css
     assert '.tplayer[data-state="ended"] .tp-icon-replay { display: block; }' in css
     assert "if (state() === 'loading') return;" in js
+    assert "now() < d - 2" not in js          # the iPad reports 0 at the end; check the id instead
+    assert "vd.video_id !== current" in js
 
 
 @pytest.mark.parametrize("name,word", [("eat", "EAT!"), ("dress", "GET DRESSED")])

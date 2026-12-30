@@ -125,7 +125,7 @@ A view for children too young to read, turned on per profile with `/child toddle
 - **Up next**: when a video has finished, one big card shows a random video from another channel. It waits for a tap and never starts by itself. The replay button plays the same video again.
 - **Sound**: because the player is never reloaded, sound keeps working after the first tap. If a browser still starts the video muted, a big speaker button turns the sound on.
 - **Channels button** (a TV icon) in the top bar: one big tile per allowed channel, with the channel's logo in the middle and its name below. Tap a tile to see that channel's videos.
-- **Search button** (a magnifying glass) in the top bar: twenty-four big emoji tiles, twelve per screen (dog, baby, cat, bus, car, nature, nursery, school, park, pig, bed, doctor, monkey, dentist, potty, swimming, splash, vegan, sandpit, beach, bath, horse, sea horse, recycling). Tap one to see the approved videos whose title or channel name has that word. No typing, and it never requests or looks up anything new.
+- **Search button** (a magnifying glass) in the top bar: big emoji tiles, twelve per screen, from a set of twenty-four (dog, baby, cat, bus, car, nature, nursery, school, park, pig, bed, doctor, monkey, dentist, potty, swimming, splash, vegan, sandpit, beach, bath, horse, sea horse, recycling). A tile shows only when it has a video to play right now. Tap one to see the approved videos whose title or channel name has that word. No typing, and it never requests or looks up anything new.
 - **Breaks**: `/eat` and `/dress` pause the video and cover the screen with EAT! or GET DRESSED until you end the break. The video then carries on.
 - **Sleep screen**: a sleeping face when the daily time is used up or it's outside allowed hours. Videos whose category is out of time today are left off the grid, so a tap never lands on a "time's up" page.
 - **Parent gate**: settings, search, requests, history and every adult page sit behind a two-step puzzle: a sum, then a word or letter match. A wrong answer starts the puzzle again, and too many wrong answers lock the gate for a few minutes. There are 5 difficulty levels per profile, set with `/child gate <name> <1-5>` and shown on the settings page.
@@ -133,7 +133,7 @@ A view for children too young to read, turned on per profile with `/child toddle
 
 | Channels | Search |
 |---|---|
-| <img src="docs/screenshots/tablet-toddler-channels.png" alt="Channel tiles with logo and name" width="400"> | <img src="docs/screenshots/tablet-toddler-search.png" alt="Emoji search tiles such as Cat, School and Car" width="400"> |
+| <img src="docs/screenshots/tablet-toddler-channels.png" alt="Channel tiles with logo and name" width="400"> | <img src="docs/screenshots/tablet-toddler-search.png" alt="Emoji search tiles such as Horse, Cat and Car" width="400"> |
 | **A finished video: Up next, replay and four suggestions** | **Parent gate** |
 | <img src="docs/screenshots/tablet-toddler-finished.png" alt="The toddler player after a video has finished" width="400"> | <img src="docs/screenshots/tablet-toddler-gate.png" alt="The parent gate asking a sum with four answers" width="400"> |
 | **`/eat`** | **Bedtime mode** |

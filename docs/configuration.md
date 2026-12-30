@@ -143,4 +143,4 @@ The toddler view's Search screen shows one emoji tile per term. To add one:
 
 1. Add a `SearchTerm(...)` line to `SEARCH_TERMS` in `web/search_terms.py`: an id (lower case, `[a-z0-9-]+`), an emoji, a label and the matching words (English and Norwegian). A video matches when its title or channel name holds one of the words as a whole word (a trailing `s` or `es` is allowed).
 2. Add the Norwegian label to `i18n/locales/nb.py`.
-3. Run `pytest tests/test_toddler.py`. One test lists every term in order and counts them, so add yours there too. The screen shows 12 tiles at a time, in a new order on every load, and scrolls by row for more.
+3. Run `pytest tests/test_toddler.py`. One test lists every term in order and counts them, so add yours there too. A tile shows only when some video it matches may play now. The screen shows 12 tiles at a time, in a new order on every load, and scrolls by row for more.
