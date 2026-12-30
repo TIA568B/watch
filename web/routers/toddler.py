@@ -1,6 +1,7 @@
 """Toddler tablet view (ages 2-4) and its parent gate (maths + language problem)."""
 
 import random
+from typing import Optional
 from urllib.parse import urlparse
 
 from fastapi import APIRouter, Form, Query, Request
@@ -13,7 +14,7 @@ from web.helpers import (VIDEO_ID_RE, base_ctx, get_category_time_info, get_csrf
                          get_time_limit_info, resolve_video_category, validate_csrf)
 from web.playback import bedtime_on, playable_videos
 from web.shared import limiter, templates
-from data import playback_stop
+from data import phaseout, playback_stop
 from web.bedtime_terms import is_bedtime_video
 from i18n import normalize_locale, t
 from web.search_terms import SEARCH_TERMS, matches, term_by_id
@@ -259,6 +260,24 @@ def _playable(request: Request, video_id: str):
     return (cs, video, remaining) if allowed else None
 
 
+def _same_channel(a: dict, b: dict) -> bool:
+    if a.get("channel_id") and a.get("channel_id") == b.get("channel_id"):
+        return True
+    return (a.get("channel_name") or "").casefold() == (b.get("channel_name") or "").casefold()
+
+
+def pick_up_next(videos: list[dict], current: dict, phaseouts: list[dict]) -> Optional[dict]:
+    """One random video from a different channel, never from a channel being phased out.
+
+    `videos` is already what may play now (bedtime mode, timers and budgets applied).
+    """
+    pool = [v for v in videos
+            if v.get("video_id") and v["video_id"] != current.get("video_id")
+            and not _same_channel(v, current)
+            and not phaseout.match(phaseouts, v.get("channel_name"), v.get("channel_id"))]
+    return random.choice(pool) if pool else None
+
+
 @router.get("/toddler/play/{video_id}")
 async def toddler_play(request: Request, video_id: str):
     """Start a video in the toddler player: checks it may play now and makes it the video being watched.
@@ -281,13 +300,16 @@ async def toddler_play(request: Request, video_id: str):
     videos, _ = playable_videos(request.app.state, cs)
     cs.record_view(video_id)
     request.session["watching"] = video_id      # the heartbeat only counts this video
+    up_next = pick_up_next(videos, video, cs.get_phaseouts())
     return JSONResponse({
+        "up_next": ({"video_id": up_next["video_id"], "title": up_next.get("title", ""),
+                     "thumbnail_url": up_next.get("thumbnail_url") or ""} if up_next else None),
         "ok": True,
         "video_id": video_id,
         "remaining_sec": remaining,
         "suggestions": [
             {"video_id": s["video_id"], "title": s.get("title", ""), "thumbnail_url": s.get("thumbnail_url") or ""}
-            for s in pick_suggestions(videos, video)
+            for s in pick_suggestions([v for v in videos if not up_next or v["video_id"] != up_next["video_id"]], video)
         ],
     })
 
