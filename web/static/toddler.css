@@ -81,6 +81,9 @@ body[data-view="channels"] .tbtn-chan, body[data-view="search"] .tbtn-search { v
 .tchan-logo { position: absolute; left: 50%; top: 50%; height: 62%; aspect-ratio: 1; transform: translate(-50%, -50%);
     border-radius: 50%; object-fit: cover; background: #fff; pointer-events: none;
     box-shadow: 0 0 0 1.2vmin var(--card-ring, #fff), 0 1vmin 3vmin rgba(0, 0, 0, 0.6); }
+.tchan-name { position: absolute; left: 0; right: 0; bottom: 0; padding: 1vmin 2vmin; text-align: center; color: #fff;
+    font-weight: 800; font-size: 4.2vmin; line-height: 1.15; background: rgba(0, 0, 0, 0.62); pointer-events: none;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tbtn { min-width: 22vmin; min-height: 22vmin; display: flex; align-items: center; justify-content: center; font-size: 12vmin;
     background: #fff; color: #000; border: 1.2vmin solid #9ef5bb; border-radius: 4vmin; text-decoration: none; cursor: pointer; font-weight: 800; }
 .tbtn-off { visibility: hidden; }

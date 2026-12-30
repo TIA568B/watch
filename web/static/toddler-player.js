@@ -378,6 +378,12 @@
             logo.src = ch.logo;
             a.appendChild(logo);
         }
+        if (ch.name) {                                // the name, so a child sees words next to the picture
+            var label = document.createElement('span');
+            label.className = 'tchan-name';
+            label.textContent = ch.name;
+            a.appendChild(label);
+        }
         return a;
     }
 

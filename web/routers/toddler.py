@@ -189,7 +189,9 @@ async def toddler_channels(request: Request):
     if asleep:
         return JSONResponse({"sleep": True})
     channels = []
-    for key, name in sorted(_channel_keys(state, cs.profile_id).items(), key=lambda kv: kv[1].casefold()):
+    keys = list(_channel_keys(state, cs.profile_id).items())
+    random.shuffle(keys)      # a new order on every load
+    for key, name in keys:
         videos, _ = playable_videos(state, cs, channel=key)
         if videos:
             channels.append({
@@ -228,7 +230,7 @@ async def toddler_search(request: Request):
         return JSONResponse({"sleep": True})
     locale = normalize_locale(getattr(request.app.state, "locale", "en"))
     return JSONResponse({"terms": [{"id": s.id, "emoji": s.emoji, "image": s.image, "label": t(locale, s.label)}
-                                   for s in SEARCH_TERMS]})
+                                   for s in random.sample(SEARCH_TERMS, len(SEARCH_TERMS))]})   # a new order on every load
 
 
 @router.get("/toddler/search/videos")
