@@ -69,6 +69,17 @@ class StopsMixin:
         await reply(f"The app is closed for every child for {ps.format_duration(seconds)}, until {ps.clock(until, tz)}. "
                     "Anything playing stops within a few seconds.\nOpen it again: /kill off")
 
+    async def _cmd_eat(self, update: Update, context: Context) -> None:
+        """/eat pauses every toddler player with EAT! on screen. /eat again lets videos play."""
+        if not await self._require_admin(update):
+            return
+        reply = update.effective_message.reply_text
+        store = self.video_store
+        on = not ps.eat_on(store)
+        ps.set_eat(store, on)
+        await reply("Meal time. Videos pause and show EAT! within a few seconds.\nSend /eat again to end it."
+                    if on else "Meal time is over. Videos can play again.")
+
     async def _cmd_bedtime(self, update: Update, context: Context) -> None:
         if not await self._require_admin(update):
             return
