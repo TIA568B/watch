@@ -474,8 +474,8 @@ def test_channels_lists_each_channel_with_thumbnails(store):
                        "UCa": ("art club", ["a0000000001"]),
                        "UCe": ("Empty", [])})
     d = c.get("/toddler/channels").json()
-    assert [ch["name"] for ch in d["channels"]] == ["art club", "Bluey Songs"]      # sorted, empty one left out
-    bluey = d["channels"][1]
+    assert sorted(ch["name"] for ch in d["channels"]) == ["Bluey Songs", "art club"]      # empty one left out
+    bluey = next(ch for ch in d["channels"] if ch["name"] == "Bluey Songs")
     assert bluey["key"] == "UCb" and len(bluey["thumbs"]) == 4
     assert all(t.startswith("https://i.ytimg.com/") for t in bluey["thumbs"])
 
@@ -622,17 +622,19 @@ def test_search_match_rules(term, video, hit):
     assert matches(term_by_id(term), video) is hit
 
 
-def test_search_terms_are_listed_in_order_and_translated(store):
+def test_search_terms_are_all_listed_in_a_new_order_each_load_and_translated(store):
+    from web.search_terms import SEARCH_TERMS
     c = _client(store)
-    d = c.get("/toddler/search").json()
-    assert [(t["id"], t["emoji"], t["label"]) for t in d["terms"]][:3] == [
-        ("dog", "🐶", "Dog"), ("baby", "👶", "Baby"), ("cat", "🐱", "Cat")]
-    assert len(d["terms"]) == 24
+    orders = [tuple(t["id"] for t in c.get("/toddler/search").json()["terms"]) for _ in range(8)]
+    assert len(set(orders)) > 1
+    assert all(sorted(o) == sorted(t.id for t in SEARCH_TERMS) for o in orders)
+    d = c.get("/toddler/search").json()["terms"]
+    assert {t["id"]: (t["emoji"], t["label"]) for t in d}["dog"] == ("🐶", "Dog")
     c.app.state.locale = "nb"
-    assert [t["label"] for t in c.get("/toddler/search").json()["terms"]] == [
+    assert sorted(t["label"] for t in c.get("/toddler/search").json()["terms"]) == sorted([
         "Hund", "Baby", "Katt", "Buss", "Bil", "Natur", "Barnehage", "Skole", "Park",
         "Gris", "Seng", "Lege", "Ape", "Tannlege", "Potte", "Svømming", "Plask", "Vegansk",
-        "Sandkasse", "Strand", "Bad", "Hest", "Sjøhest", "Gjenvinning"]
+        "Sandkasse", "Strand", "Bad", "Hest", "Sjøhest", "Gjenvinning"])
 
 
 def test_search_endpoints_need_a_toddler_profile_and_a_known_term(store):
@@ -781,3 +783,11 @@ def test_play_has_no_up_next_with_one_channel(store):
     c = _client(store)
     _with_channels(c, {"UCa": ("A", ["a0000000001", "a0000000002"])})
     assert c.get("/toddler/play/a0000000001").json()["up_next"] is None
+
+
+def test_channels_come_in_a_new_order_each_load(store):
+    c = _client(store)
+    _with_channels(c, {f"UC{i}": (f"Chan {i}", [f"c{i:010d}"]) for i in range(8)})
+    orders = {tuple(ch["name"] for ch in c.get("/toddler/channels").json()["channels"]) for _ in range(10)}
+    assert len(orders) > 1
+    assert all(sorted(o) == sorted(f"Chan {i}" for i in range(8)) for o in orders)
