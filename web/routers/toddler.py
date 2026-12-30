@@ -142,6 +142,7 @@ async def toddler_home(request: Request, v: str = "", new: str = ""):
             "profileId": cs.profile_id,
             "bedtime": bedtime_on(request.app.state, cs),      # what this grid was made for; see /toddler/now
             "eat": playback_stop.eat_on(request.app.state.video_store),      # meal time; see /toddler/eat
+            "v": templates.env.globals.get("toddler_v", ""),      # this page's version; see /toddler/now
             # A /watch link lands here with ?v=: open that video straight away.
             "startVideo": v if (v and not asleep and VIDEO_ID_RE.match(v)) else "",
         },
@@ -157,7 +158,8 @@ async def toddler_now(request: Request):
     cs = get_child_store(request)
     if playable_videos(request.app.state, cs)[1]:
         return JSONResponse({"sleep": True})
-    return JSONResponse({"bedtime": bedtime_on(request.app.state, cs)})
+    return JSONResponse({"bedtime": bedtime_on(request.app.state, cs),
+                         "v": templates.env.globals.get("toddler_v", "")})      # a new version: the page reloads
 
 
 @router.get("/toddler/shuffle")

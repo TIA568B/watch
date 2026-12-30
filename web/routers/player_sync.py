@@ -6,6 +6,7 @@ from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
+from data import playback_stop
 from web.deps import get_child_store
 from web.helpers import VIDEO_ID_RE
 from web.shared import limiter
@@ -39,6 +40,10 @@ async def player_sync(request: Request, body: SyncRequest):
         return JSONResponse({})
     registry.report(profile, body.client_id, body.video_id, body.state, body.position_seconds,
                     int(video.get("duration") or 0) or body.duration_seconds)
+    # Meal time (/eat): a playing player is told to pause, every few seconds, until /eat is sent again.
+    # This also reaches a page that was opened before /eat existed.
+    if body.state == "playing" and playback_stop.eat_on(request.app.state.video_store):
+        return JSONResponse({"command": {"id": "eat", "type": "pause", "video_id": ""}})
     cmd = registry.take(profile, body.client_id)
     if not cmd:
         return JSONResponse({})
