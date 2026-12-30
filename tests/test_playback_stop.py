@@ -115,6 +115,15 @@ def test_kill_command(store):
     assert not ps.paused_until(store)
 
 
+def test_eat_command_toggles(store):
+    bot = _bot(store)
+    r = _run(bot, "eat")[0]
+    assert "EAT!" in r and "/eat again" in r and ps.eat_on(store)
+    assert _run(bot, "eat")[0].startswith("Meal time is over") and not ps.eat_on(store)
+    _run(bot, "eat", user="999")
+    assert not ps.eat_on(store)
+
+
 def test_commands_need_admin(store):
     bot = _bot(store)
     _run(bot, "kill", user="999")

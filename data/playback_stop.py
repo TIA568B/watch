@@ -16,6 +16,7 @@ from datetime import datetime, timedelta, timezone
 TIMER_AT = "stop_timer_at"
 TIMER_UNTIL = "stop_timer_until"
 PAUSED_UNTIL = "paused_until"
+EAT_ON = "eat_on"
 
 MAX_DURATION_SEC = 24 * 3600
 KILL_DEFAULT_SEC = 30 * 60      # /kill with no time, and the same default from Home Assistant
@@ -122,6 +123,19 @@ def paused_until(store, now: float | None = None) -> float:
     now = time.time() if now is None else now
     until = _get(store, PAUSED_UNTIL)
     return until if until > now else 0.0
+
+
+# --- eat (/eat) ---
+
+def set_eat(store, on: bool) -> None:
+    """Meal time: every toddler player pauses and shows EAT! until it is turned off."""
+    store.set_setting(EAT_ON, "1" if on else "")
+
+
+def eat_on(store) -> bool:
+    if store is None:
+        return False
+    return (store.get_setting(EAT_ON, "") or "") == "1"
 
 
 # --- what the web app asks ---

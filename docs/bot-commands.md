@@ -132,6 +132,7 @@ These apply to every child at once.
 | `/kill 10m` | Close it for another length of time (up to 24h) |
 | `/kill status` | Show whether the app is closed and until when |
 | `/kill off` | Open it again now |
+| `/eat` | Meal time: every toddler player pauses and shows EAT! with a plate. Send `/eat` again to end it; the video stays paused where it was. |
 
 Home Assistant can do the same from a dashboard: its timer, close-the-app and bonus-minutes controls write the same settings as `/timer`, `/kill` and `/time add`. See [home-assistant.md](home-assistant.md).
 
