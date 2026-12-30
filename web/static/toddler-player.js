@@ -612,13 +612,19 @@
     }
     setInterval(checkBedtime, 20000);
 
-    // Meal time (/eat): pause and show EAT! until the parent sends /eat again. The video then
-    // stays paused where it was; a tap plays it.
+    // Meal time (/eat): pause and show EAT! until it ends, then carry on if it was playing.
     var eatBox = document.getElementById('teat');
+    var resumeAfterEat = false;     // the video was playing when meal time began
     function setEat(on) {
+        var was = eating;
+        if (on && !was) resumeAfterEat = state() === 'playing';
         eating = on;
         if (eatBox) eatBox.hidden = !on;
         if (on && state() === 'playing') { try { player.pauseVideo(); } catch (e) {} }
+        // Meal time is over: carry on where it stopped. The browser may start it without sound;
+        // the sound button then shows, as at any start without a tap.
+        if (!on && was && resumeAfterEat && state() === 'paused') play();
+        if (!on) resumeAfterEat = false;
     }
     function checkEat() {
         if (document.visibilityState === 'hidden') return;

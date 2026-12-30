@@ -840,3 +840,9 @@ def test_now_and_page_carry_the_same_version(store):
     v = c.get("/toddler/now").json()["v"]
     cfg = json.loads(re.search(r'id="tp-config"[^>]*>(.*?)</script>', c.get("/toddler").text, re.S).group(1))
     assert v and cfg["v"] == v
+
+
+def test_player_resumes_after_eat_when_it_was_playing():
+    js = open("web/static/toddler-player.js", encoding="utf-8").read()
+    assert "resumeAfterEat = state() === 'playing'" in js
+    assert "if (!on && was && resumeAfterEat && state() === 'paused') play();" in js
