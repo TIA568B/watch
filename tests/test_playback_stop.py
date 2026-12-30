@@ -115,51 +115,71 @@ def test_kill_command(store):
     assert not ps.paused_until(store)
 
 
-def test_eat_command_asks_a_poll_and_toggles(store):
-    bot = _bot(store)
+CASES = [("eat", "Are they eating again?", "Meal time"), ("dress", "Are they dressed?", "Getting dressed")]
+
+
+def _cmd(bot, name, user=ADMIN):
     msg = SimpleNamespace(replies=[], markups=[])
 
     async def reply_text(text, reply_markup=None, **_kw):
         msg.replies.append(text)
         msg.markups.append(reply_markup)
     msg.reply_text = reply_text
-    update = SimpleNamespace(effective_chat=SimpleNamespace(id=ADMIN), effective_user=SimpleNamespace(id=ADMIN),
+    update = SimpleNamespace(effective_chat=SimpleNamespace(id=user), effective_user=SimpleNamespace(id=user),
                              effective_message=msg, message=msg, callback_query=None)
-    asyncio.run(bot._cmd_eat(update, SimpleNamespace(args=[])))
-    assert ps.eat_on(store) and "Are they eating again?" in msg.replies[0]
+    asyncio.run(getattr(bot, BrainRotGuardBot._COMMANDS[name])(update, SimpleNamespace(args=[])))
+    return msg
+
+
+@pytest.mark.parametrize("name,question,label", CASES)
+def test_break_command_asks_a_poll_and_toggles(store, name, question, label):
+    bot = _bot(store)
+    msg = _cmd(bot, name)
+    assert ps.current_break(store) == name and question in msg.replies[0]
     kb = msg.markups[0]
-    assert kb.question == "Are they eating again?"
-    assert [(b.text, b.callback_data) for b in kb.inline_keyboard[0]] == [("Yes", "eat:yes"), ("No", "eat:no")]
-    assert _run(bot, "eat")[0].startswith("Meal time is over") and not ps.eat_on(store)
-    _run(bot, "eat", user="999")
-    assert not ps.eat_on(store)
+    assert kb.question == question
+    assert [(b.text, b.callback_data) for b in kb.inline_keyboard[0]] == [
+        ("Yes", f"break:{name}:yes"), ("No", f"break:{name}:no")]
+    assert _cmd(bot, name).replies[0] == f"{label} is over. Videos can play again."
+    assert ps.current_break(store) == ""
+    _cmd(bot, name, user="999")
+    assert ps.current_break(store) == ""
 
 
-def _vote(bot, choice):
+def test_dress_replaces_eat(store):
+    bot = _bot(store)
+    _cmd(bot, "eat")
+    _cmd(bot, "dress")
+    assert ps.current_break(store) == "dress"
+
+
+def _vote(bot, name, choice):
     q = SimpleNamespace(edits=[])
 
     async def edit_message_text(text="", reply_markup=None, **_kw):
         q.edits.append((text, reply_markup))
     q.edit_message_text = edit_message_text
-    asyncio.run(bot._cb_eat(q, choice))
+    asyncio.run(bot._cb_break(q, name, choice))
     return q.edits[-1]
 
 
-def test_eat_poll_no_asks_again_and_yes_ends_it(store):
+@pytest.mark.parametrize("name,question,label", CASES)
+def test_break_poll_no_asks_again_and_yes_ends_it(store, name, question, label):
     bot = _bot(store)
-    ps.set_eat(store, True)
-    text, kb = _vote(bot, "no")
-    assert "Are they eating again?" in text and kb.question == "Are they eating again?" and ps.eat_on(store)
-    text, kb = _vote(bot, "yes")
-    assert text.startswith("Meal time is over") and kb is None and not ps.eat_on(store)
-    assert _vote(bot, "no")[0] == "Meal time is already over."
+    ps.set_break(store, name)
+    text, kb = _vote(bot, name, "no")
+    assert question in text and kb.question == question and ps.current_break(store) == name
+    text, kb = _vote(bot, name, "yes")
+    assert text.startswith(f"{label} is over") and kb is None and ps.current_break(store) == ""
+    assert _vote(bot, name, "no")[0] == f"{label} is already over."
 
 
-def test_eat_vote_goes_through_the_callback_route(store):
+def test_break_vote_goes_through_the_callback_route():
     from bot.callback_router import match_route
-    route, args = match_route(BrainRotGuardBot._CALLBACK_ROUTES, ["eat", "yes"])
-    assert route.handler == "_cb_eat" and list(args) == ["yes"]
-    assert match_route(BrainRotGuardBot._CALLBACK_ROUTES, ["eat", "maybe"]) is None
+    route, args = match_route(BrainRotGuardBot._CALLBACK_ROUTES, ["break", "dress", "yes"])
+    assert route.handler == "_cb_break" and list(args) == ["dress", "yes"]
+    assert match_route(BrainRotGuardBot._CALLBACK_ROUTES, ["break", "nap", "yes"]) is None
+    assert match_route(BrainRotGuardBot._CALLBACK_ROUTES, ["break", "eat", "maybe"]) is None
 
 
 def test_commands_need_admin(store):

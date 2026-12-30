@@ -133,6 +133,7 @@ These apply to every child at once.
 | `/kill status` | Show whether the app is closed and until when |
 | `/kill off` | Open it again now |
 | `/eat` | Meal time: every toddler player pauses and shows EAT! with a plate. The bot asks "Are they eating again?" in a poll. Yes, or `/eat` again, ends it; No asks again. A video that was playing carries on where it stopped. |
+| `/dress` | The same, with GET DRESSED and a shirt. The poll asks "Are they dressed?". `/dress` replaces a running `/eat`. |
 
 Home Assistant can do the same from a dashboard: its timer, close-the-app and bonus-minutes controls write the same settings as `/timer`, `/kill` and `/time add`. See [home-assistant.md](home-assistant.md).
 

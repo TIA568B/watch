@@ -16,7 +16,7 @@ from datetime import datetime, timedelta, timezone
 TIMER_AT = "stop_timer_at"
 TIMER_UNTIL = "stop_timer_until"
 PAUSED_UNTIL = "paused_until"
-EAT_ON = "eat_on"
+BREAK = "break_mode"
 
 MAX_DURATION_SEC = 24 * 3600
 KILL_DEFAULT_SEC = 30 * 60      # /kill with no time, and the same default from Home Assistant
@@ -125,17 +125,35 @@ def paused_until(store, now: float | None = None) -> float:
     return until if until > now else 0.0
 
 
-# --- eat (/eat) ---
+# --- breaks (/eat, /dress) ---
+# One break at a time. Every toddler player pauses and shows the screen until the break ends.
+# name -> (word on screen, emoji, poll question, what the bot calls it)
+BREAKS = {
+    "eat": ("EAT!", "\U0001F37D\uFE0F", "Are they eating again?", "Meal time"),
+    "dress": ("GET DRESSED", "\U0001F455", "Are they dressed?", "Getting dressed"),
+}
 
-def set_eat(store, on: bool) -> None:
-    """Meal time: every toddler player pauses and shows EAT! until it is turned off."""
-    store.set_setting(EAT_ON, "1" if on else "")
+
+def set_break(store, name: str) -> None:
+    """Start the break `name` (one of BREAKS), or end any break with ""."""
+    store.set_setting(BREAK, name if name in BREAKS else "")
 
 
-def eat_on(store) -> bool:
+def current_break(store) -> str:
+    """The break in progress, or ""."""
     if store is None:
-        return False
-    return (store.get_setting(EAT_ON, "") or "") == "1"
+        return ""
+    name = store.get_setting(BREAK, "") or ""
+    return name if name in BREAKS else ""
+
+
+def break_screen(store) -> dict | None:
+    """What a toddler player shows for the break in progress, or None."""
+    name = current_break(store)
+    if not name:
+        return None
+    word, emoji, _q, _label = BREAKS[name]
+    return {"name": name, "word": word, "emoji": emoji}
 
 
 # --- what the web app asks ---

@@ -145,10 +145,11 @@ def test_pages_load_the_sync_script_and_the_service_worker_never_caches_it(clien
     assert "/static/player-sync.js?v=" in client.get("/watch/vid00000000").text
 
 
-def test_eat_tells_a_playing_player_to_pause(client, store):
+@pytest.mark.parametrize("name", ["eat", "dress"])
+def test_break_tells_a_playing_player_to_pause(client, store, name):
     from data import playback_stop as ps
-    ps.set_eat(store, True)
-    assert _sync(client).json()["command"] == {"id": "eat", "type": "pause", "video_id": ""}
+    ps.set_break(store, name)
+    assert _sync(client).json()["command"] == {"id": "break", "type": "pause", "video_id": ""}
     assert _sync(client, state="paused").json() == {}
-    ps.set_eat(store, False)
+    ps.set_break(store, "")
     assert _sync(client).json() == {}

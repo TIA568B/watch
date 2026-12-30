@@ -40,10 +40,10 @@ async def player_sync(request: Request, body: SyncRequest):
         return JSONResponse({})
     registry.report(profile, body.client_id, body.video_id, body.state, body.position_seconds,
                     int(video.get("duration") or 0) or body.duration_seconds)
-    # Meal time (/eat): a playing player is told to pause, every few seconds, until /eat is sent again.
-    # This also reaches a page that was opened before /eat existed.
-    if body.state == "playing" and playback_stop.eat_on(request.app.state.video_store):
-        return JSONResponse({"command": {"id": "eat", "type": "pause", "video_id": ""}})
+    # A break (/eat, /dress): a playing player is told to pause, every few seconds, until it ends.
+    # This also reaches a page opened before the break screen existed.
+    if body.state == "playing" and playback_stop.current_break(request.app.state.video_store):
+        return JSONResponse({"command": {"id": "break", "type": "pause", "video_id": ""}})
     cmd = registry.take(profile, body.client_id)
     if not cmd:
         return JSONResponse({})
