@@ -54,16 +54,34 @@ def _channel_logo(state, profile_id: str, key: str) -> str:
     return ""
 
 
-def pick_suggestions(videos: list[dict], current: dict, n: int = SUGGESTIONS) -> list[dict]:
-    """Up to n other videos: two from the same channel when there are any, the rest from elsewhere."""
+def _same_channel(a: dict, b: dict) -> bool:
+    if a.get("channel_id") and a.get("channel_id") == b.get("channel_id"):
+        return True
+    return (a.get("channel_name") or "").casefold() == (b.get("channel_name") or "").casefold()
+
+
+def pick_next(videos: list[dict], current: dict, phaseouts: list[dict],
+              n: int = SUGGESTIONS) -> tuple[Optional[dict], list[dict]]:
+    """The one place that chooses what the player offers next: (up_next, suggestions).
+
+    `videos` is already what may play now (bedtime mode, timers and budgets applied).
+    up_next: one random video from a different channel, never from a channel being phased out.
+    suggestions: up to n other videos, two from the current channel when there are any, the rest
+    from elsewhere. up_next is never repeated in them.
+    """
     pool = [v for v in videos if v.get("video_id") and v["video_id"] != current.get("video_id")]
-    same = [v for v in pool if v.get("channel_name") == current.get("channel_name")]
-    other = [v for v in pool if v.get("channel_name") != current.get("channel_name")]
+    others = [v for v in pool if not _same_channel(v, current)]
+    allowed = [v for v in others if not phaseout.match(phaseouts, v.get("channel_name"), v.get("channel_id"))]
+    up_next = random.choice(allowed) if allowed else None
+    if up_next:
+        pool = [v for v in pool if v["video_id"] != up_next["video_id"]]
+    same = [v for v in pool if _same_channel(v, current)]
+    other = [v for v in pool if not _same_channel(v, current)]
     random.shuffle(same)
     random.shuffle(other)
     picks = same[:2] + other[:n - min(2, len(same))]
     picks += same[2:2 + n - len(picks)]
-    return picks[:n]
+    return up_next, picks[:n]
 
 
 def _profile(request: Request):
@@ -260,24 +278,6 @@ def _playable(request: Request, video_id: str):
     return (cs, video, remaining) if allowed else None
 
 
-def _same_channel(a: dict, b: dict) -> bool:
-    if a.get("channel_id") and a.get("channel_id") == b.get("channel_id"):
-        return True
-    return (a.get("channel_name") or "").casefold() == (b.get("channel_name") or "").casefold()
-
-
-def pick_up_next(videos: list[dict], current: dict, phaseouts: list[dict]) -> Optional[dict]:
-    """One random video from a different channel, never from a channel being phased out.
-
-    `videos` is already what may play now (bedtime mode, timers and budgets applied).
-    """
-    pool = [v for v in videos
-            if v.get("video_id") and v["video_id"] != current.get("video_id")
-            and not _same_channel(v, current)
-            and not phaseout.match(phaseouts, v.get("channel_name"), v.get("channel_id"))]
-    return random.choice(pool) if pool else None
-
-
 @router.get("/toddler/play/{video_id}")
 async def toddler_play(request: Request, video_id: str):
     """Start a video in the toddler player: checks it may play now and makes it the video being watched.
@@ -300,7 +300,7 @@ async def toddler_play(request: Request, video_id: str):
     videos, _ = playable_videos(request.app.state, cs)
     cs.record_view(video_id)
     request.session["watching"] = video_id      # the heartbeat only counts this video
-    up_next = pick_up_next(videos, video, cs.get_phaseouts())
+    up_next, suggestions = pick_next(videos, video, cs.get_phaseouts())
     return JSONResponse({
         "up_next": ({"video_id": up_next["video_id"], "title": up_next.get("title", ""),
                      "thumbnail_url": up_next.get("thumbnail_url") or ""} if up_next else None),
@@ -309,7 +309,7 @@ async def toddler_play(request: Request, video_id: str):
         "remaining_sec": remaining,
         "suggestions": [
             {"video_id": s["video_id"], "title": s.get("title", ""), "thumbnail_url": s.get("thumbnail_url") or ""}
-            for s in pick_suggestions([v for v in videos if not up_next or v["video_id"] != up_next["video_id"]], video)
+            for s in suggestions
         ],
     })
 

@@ -406,18 +406,19 @@ def test_spent_category_is_hidden_from_home(store):
     assert f'data-vid="{ids[0]}"' not in html and f'data-vid="{ids[2]}"' not in html
 
 
-def test_pick_suggestions_prefers_same_channel_and_skips_current():
-    from web.routers.toddler import pick_suggestions
+def test_pick_next_suggestions_prefer_same_channel_and_skip_current_and_up_next():
+    from web.routers.toddler import pick_next
     cur = {"video_id": "cur", "channel_name": "A"}
     videos = [cur] + [{"video_id": f"a{i}", "channel_name": "A"} for i in range(3)] \
         + [{"video_id": f"b{i}", "channel_name": "B"} for i in range(5)]
     for _ in range(20):
-        picks = pick_suggestions(videos, cur)
+        up, picks = pick_next(videos, cur, [])
         ids = [v["video_id"] for v in picks]
         assert len(ids) == 4 and "cur" not in ids and len(set(ids)) == 4
+        assert up["video_id"].startswith("b") and up["video_id"] not in ids
         assert sum(i.startswith("a") for i in ids) == 2
-    few = pick_suggestions([cur, {"video_id": "a0", "channel_name": "A"}], cur)
-    assert [v["video_id"] for v in few] == ["a0"]
+    up, few = pick_next([cur, {"video_id": "a0", "channel_name": "A"}], cur, [])
+    assert up is None and [v["video_id"] for v in few] == ["a0"]
 
 
 # --- channels ---
@@ -756,17 +757,16 @@ def test_toddler_list_and_play_respect_phaseout(store, monkeypatch):
     assert c.get(f"/toddler/play/{ids[1]}").status_code == 200          # B still plays
 
 
-def test_pick_up_next_is_another_channel_and_not_phased_out():
-    from web.routers.toddler import pick_up_next
+def test_pick_next_up_next_is_another_channel_and_not_phased_out():
+    from web.routers.toddler import pick_next
     cur = {"video_id": "a0", "channel_name": "A", "channel_id": "UCa"}
     videos = [cur, {"video_id": "a1", "channel_name": "A", "channel_id": "UCa"},
               {"video_id": "b1", "channel_name": "B", "channel_id": "UCb"},
               {"video_id": "c1", "channel_name": "C", "channel_id": "UCc"}]
-    out = {pick_up_next(videos, cur, [])["video_id"] for _ in range(60)}
-    assert out == {"b1", "c1"}
+    assert {pick_next(videos, cur, [])[0]["video_id"] for _ in range(60)} == {"b1", "c1"}
     phased = [{"channel_name": "B", "channel_id": "UCb", "started_at": 1, "ends_at": 2}]
-    assert {pick_up_next(videos, cur, phased)["video_id"] for _ in range(30)} == {"c1"}
-    assert pick_up_next([cur, videos[1]], cur, []) is None
+    assert {pick_next(videos, cur, phased)[0]["video_id"] for _ in range(30)} == {"c1"}
+    assert pick_next([cur, videos[1]], cur, [])[0] is None
 
 
 def test_play_returns_one_up_next_from_another_channel_and_not_in_suggestions(store):
