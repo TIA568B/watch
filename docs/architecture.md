@@ -79,7 +79,9 @@ The chat backend is chosen by `BRG_NOTIFY_BACKEND`: `signal` (default) or `none`
 A profile in toddler mode (`/child toddler <name> on`) gets `/toddler` as its home.
 - Cards come from `playable_videos()` in `web/playback.py`. It applies time limits, spent categories, the schedule, `/timer`, `/kill` and bedtime mode. The same function feeds the home grid, shuffle, channels, search and the play page, so the rules are enforced on the server, not in JavaScript.
 - One player page (`web/static/toddler-player.js`) stays loaded for the visit. Every Home button returns to the main grid and loads a new set of videos; the tablet's back gesture steps back one screen.
-- Search is a fixed set of 24 emoji tiles (`web/search_terms.py`), 12 per screen.
+- When a video ends, the player offers one Up next video and four suggestions, chosen by `pick_next()` in `web/routers/toddler.py`. Nothing starts by itself.
+- `/eat` and `/dress` set one shared break (`data/playback_stop.py`). Open pages ask `/toddler/break` every 3 seconds, pause, show the break screen, and carry on when it ends.
+- Search is a fixed set of 24 emoji tiles (`web/search_terms.py`), 12 per screen, in a new order on every load.
 - The parent gate (`web/gate.py`) guards every adult page. It asks a sum, then a word or letter match, at level 1 to 5. Gate state is in memory.
 - `web/static/service-worker.js` and `offline.html` give the installable app and its offline screen. The toddler files are never cached by the service worker.
 
@@ -94,5 +96,5 @@ The child's player page posts its state (video, playing or paused, position) to 
 ## Security
 
 - Headers and a strict Content Security Policy come from `web/middleware.py`. PINs are salted scrypt hashes (`data/pinhash.py`).
-- The container runs as a non-root user. The port listens on localhost in prod, behind `tailscale serve` or another HTTPS proxy.
+- The container runs as a non-root user. The port listens on localhost, behind `tailscale serve` or another HTTPS proxy.
 - The scans are in the [README](../README.md#security-tooling).

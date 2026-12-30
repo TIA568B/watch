@@ -5,6 +5,7 @@
 - The Unraid template (`unraid-template.xml`) and the Unraid install guide. Watch is not run on Unraid.
 
 **Changed**
+- Docs: setup steps corrected (localhost-only port, plain-HTTP login, time zone in `config.yaml`, first production start) and new screenshots, including the toddler view.
 - `/eat` asks "Are they eating again?" in a Signal poll. Yes ends meal time, No asks again. When it ends, a video that was playing carries on.
 - `/eat` also pauses a player through the player link, so a page opened before the update obeys it. An open toddler page reloads itself after an update once nothing is playing.
 - The `/channel starter` list is now the 20 channels in use, replacing the original 15.

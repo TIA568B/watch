@@ -8,7 +8,7 @@ Signal has no buttons, so choices come as a **poll** under the message: tap an o
 
 The bot talks only to listed admins.
 
-**New to Watch? Start here.** Send `/setup` and the bot walks you through everything — adding children, setting time limits, importing channels, and configuring Shorts. No need to memorize commands; each step offers reply codes.
+**New to Watch? Start here.** Send `/setup` and the bot walks you through everything — adding children, setting time limits, importing channels, and configuring Shorts. No need to memorize commands; each step offers a poll or reply codes.
 
 | Command | What It Does |
 |---------|-------------|
@@ -22,7 +22,7 @@ Most of the commands below are for quick manual adjustments after initial setup.
 
 ## Approvals
 
-When a child requests a video from a non-allowlisted channel, you get a Signal message with the thumbnail, title, channel and length, and reply codes to approve or deny it. These commands let you review the queue.
+When a child requests a video from a non-allowlisted channel, you get a Signal message with the thumbnail, title, channel and length, and a poll to approve or deny it. These commands let you review the queue.
 
 | Command | What It Does |
 |---------|-------------|
@@ -52,7 +52,7 @@ Allowed channels auto-approve all future videos from that channel. Blocked chann
 
 | Command | What It Does |
 |---------|-------------|
-| `/channel` | Show every channel by name: allowed and blocked, with `@handle`, category and phase-out end time. Also has buttons (reply codes) to unallow or unblock each one |
+| `/channel` | Show every channel by name: allowed and blocked, with `@handle`, category and phase-out end time. Also offers choices (a poll or reply codes) to unallow or unblock each one |
 | `/channel list [blocked] [page]` | The same names, 20 per page. `/channel list 2` is the next page of allowed channels, `/channel list blocked` the blocked ones |
 | `/channel starter` | Browse and import kid-friendly starter channels |
 | `/channel allow @handle [edu\|fun]` | Auto-approve all videos from a channel, optionally tagged as edu or fun |
@@ -132,10 +132,12 @@ These apply to every child at once.
 | `/kill 10m` | Close it for another length of time (up to 24h) |
 | `/kill status` | Show whether the app is closed and until when |
 | `/kill off` | Open it again now |
-| `/eat` | Meal time: every toddler player pauses and shows EAT! with a plate. The bot asks "Are they eating again?" in a poll. Yes, or `/eat` again, ends it; No asks again. A video that was playing carries on where it stopped. |
+| `/eat` | Meal time, for the toddler view only: every toddler player pauses and shows EAT! with a plate. The bot asks "Are they eating again?" in a poll. Yes, or `/eat` again, ends it; No asks again. A video that was playing carries on where it stopped. |
 | `/dress` | The same, with GET DRESSED and a shirt. The poll asks "Are they dressed?". `/dress` replaces a running `/eat`. |
 
 Home Assistant can do the same from a dashboard: its timer, close-the-app and bonus-minutes controls write the same settings as `/timer`, `/kill` and `/time add`. See [home-assistant.md](home-assistant.md).
+
+<img src="screenshots/tablet-toddler-eat.png" alt="The toddler view during /eat: a plate and the word EAT!" width="400">
 
 ## Bedtime mode
 
@@ -143,7 +145,7 @@ Admins only. From bedtime until the morning, the toddler view shows only approve
 
 | Command | What It Does |
 |---------|-------------|
-| `/bedtime` | Show the time now (in `BRG_TIMEZONE`), the bedtime, and whether bedtime mode is on now |
+| `/bedtime` | Show the time now (in your time zone), the bedtime, and whether bedtime mode is on now |
 | `/bedtime 18:30` | Set bedtime (24-hour clock). 18:30 is the default |
 | `/bedtime off` | Turn bedtime mode off |
 

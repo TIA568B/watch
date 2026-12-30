@@ -12,7 +12,7 @@
 ## Videos won't play on the tablet
 
 - If you set up DNS blocking, allow `youtube-nocookie.com`, `*.googlevideo.com` and `ytimg.com`. With `BRG_EMBED_HOST=https://www.youtube.com`, `www.youtube.com` must also be allowed.
-- If you see "Sign in to confirm you're not a bot", set `BRG_EMBED_HOST=https://www.youtube.com` and restart. See [Player Embed Origin](configuration.md#player-embed-origin).
+- If you see "Sign in to confirm you're not a bot", switch the player to `https://www.youtube.com` and restart. See [Player Embed Origin](configuration.md#player-embed-origin).
 - Check the browser console for errors. Some ad blockers stop embedded video.
 - A toddler video that starts muted: tap the big speaker button.
 
@@ -24,7 +24,11 @@ Any of these closes the app:
 - A `/timer` has gone off. `/timer off` clears it.
 - The daily limit is used up. `/time add 30` gives bonus minutes.
 
-In the toddler view at bedtime, only sleepy videos play. If none match, you see the sleeping face. `/bedtime` shows the bedtime and whether it is on now. `/bedtime off` turns it off. Check `BRG_TIMEZONE`: a wrong zone shifts every time.
+In the toddler view at bedtime, only sleepy videos play. If none match, you see the sleeping face. `/bedtime` shows the bedtime and whether it is on now. `/bedtime off` turns it off. A wrong [time zone](#schedules-or-bedtime-are-off-by-some-hours) shifts every time.
+
+## The toddler view shows EAT! or GET DRESSED
+
+A break is on. Answer **Yes** to its poll, or send `/eat` or `/dress` again (the one on screen). A break has no time limit.
 
 ## The toddler view shows too few videos
 
@@ -36,10 +40,18 @@ A wrong answer starts a new puzzle. After 5 wrong answers in 5 minutes the gate 
 
 ## "Connection refused" when opening the web UI
 
+- From another device? The port listens on the server's localhost only. See [Open it on the tablet](setup.md#open-it-on-the-tablet).
 - Confirm the container is running: `docker compose ps`
 - Check logs: `docker compose logs`
 - Make sure port 8080 isn't blocked by a firewall on the host.
-- Behind HTTPS, check `BRG_HTTPS_ONLY`. With plain HTTP on a LAN and `BRG_HTTPS_ONLY=1`, the login cookie is not kept. Use HTTPS, or set `BRG_HTTPS_ONLY=0` on a trusted LAN only.
+
+## The right PIN brings back the login page
+
+You are on plain `http://` with `BRG_HTTPS_ONLY=1` (the default), so the browser drops the login cookie. Use HTTPS, or set `BRG_HTTPS_ONLY=0` on a trusted LAN only.
+
+## Schedules or bedtime are off by some hours
+
+The time zone is wrong. With a `config.yaml`, set `watch_limits.timezone` there: `BRG_TIMEZONE` is ignored. In production, set `BRG_TIMEZONE` in `prod/.env`.
 
 ## Search returns no results
 

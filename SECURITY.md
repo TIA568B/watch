@@ -27,7 +27,7 @@ You should receive an initial response within 72 hours. Confirmed vulnerabilitie
 
 The following are in scope for security reports:
 
-- **Web UI** (`web/app.py`): Authentication bypass, XSS, CSRF, SSRF, injection
+- **Web UI** (`web/`): Authentication bypass, XSS, CSRF, SSRF, injection
 - **Signal bot** (`bot/signal_bot.py`): Authorization bypass, poll or reply-code tampering, information disclosure
 - **Toddler view and parent gate** (`web/routers/toddler.py`, `web/gate.py`): Gate bypass, access to grown-up pages
 - **Home Assistant API** (`web/routers/ha_api.py`, `web/ha_auth.py`): Token bypass, command abuse
@@ -44,7 +44,7 @@ Out of scope:
 
 Watch is designed as a self-hosted, single-family application. Key security properties:
 
-- **No external data collection** — all data stays on the host, no telemetry or phone-home
+- **No external data collection** — all data stays on the host, no telemetry. Outbound traffic goes to YouTube, Signal, and GitHub (a version check that sends no user data)
 - **PIN-gated web UI** — optional session-based PIN auth with rate limiting
 - **Admin-only Signal bot** — commands and approvals accepted only from allow-listed admins (`BRG_SIGNAL_ADMIN`), in the approvals group or a direct chat
 - **Parent gate** — grown-up pages need a maths and a word puzzle; answers stay on the server

@@ -34,7 +34,7 @@ Watch puts you in control of what your kids watch on YouTube — without standin
 
 Your child gets a simple web page on their tablet where they can search YouTube and request videos. Every request sends you a Signal message from ApprovalBot with the video thumbnail, title, channel, and length. You tap an option in the poll under it to approve or deny it. If approved, the video starts playing on their tablet automatically.
 
-No YouTube account needed. No ads. No algorithmic rabbit holes. No "up next" autoplay.
+No YouTube account needed. No ads. No algorithmic rabbit holes. Nothing plays by itself.
 
 ### How It Works
 
@@ -57,17 +57,24 @@ The tablet is locked down (Family Link or Screen Time) so that only the Watch ap
 
 ### Screenshots
 
+The channels, videos and pictures shown are made-up samples.
+
 Works on any screen size — desktop, tablet, and phone:
 
-<img src="docs/screenshots/screenshots-combined.png" alt="Watch on desktop, tablet, and phone — homepage, watch, and activity views" width="900">
+<img src="docs/screenshots/screenshots-combined.png" alt="Watch on desktop, tablet and phone: the homepage, a video playing, and today&#39;s activity" width="900">
 
-The toddler view on a tablet:
+Your child searches and taps **Request**, then waits for your answer:
 
-<img src="docs/screenshots/tablet-toddler.png" alt="Watch toddler view on a tablet: a grid of picture cards" width="600">
+<img src="docs/screenshots/tablet-search.png" alt="Search results on a tablet, each with a Request button" width="400">
+<img src="docs/screenshots/tablet-pending.png" alt="The waiting page after a request: Waiting for approval" width="400">
+
+[Toddler mode](#toddler-mode) has its own view, made for children who can't read yet:
+
+<img src="docs/screenshots/tablet-toddler.png" alt="Toddler view on a tablet: a grid of picture cards with channel, search and settings buttons" width="600">
 
 ### Why Watch
 
-YouTube is a good place to learn, and its feed is built to keep children watching. Blocking YouTube removes the good part. Watch sits in the middle. Your child searches and asks freely, you have the final say on what plays, and there is no autoplay, no "up next" sidebar and no recommendation engine. You allow the channels you trust, block the ones you don't, and set daily time limits for educational and entertainment videos.
+YouTube is a good place to learn, and its feed is built to keep children watching. Blocking YouTube removes the good part. Watch sits in the middle. Your child searches and asks freely, you have the final say on what plays, and there is no autoplay and no recommendation engine. You allow the channels you trust, block the ones you don't, and set daily time limits for educational and entertainment videos.
 
 Pair it with Google Family Link or Screen Time for the device itself: they turn the tablet off at bedtime, and Watch controls YouTube, with time limits, scheduled hours and per-channel approval.
 
@@ -92,7 +99,7 @@ Pair it with Google Family Link or Screen Time for the device itself: they turn 
 - **Daily screen time limits** — set separate limits for educational and entertainment content, or a single global limit
 - **Scheduled hours** — define when watching is allowed (e.g., 8am–7pm, not during school)
 - **Per-day schedules** — different time windows and limits for each day of the week (e.g., relaxed weekends, tighter school days)
-- **Guided setup wizard** — `/time setup` walks through limit mode and schedule configuration with inline buttons
+- **Guided setup wizard** — `/time setup` walks through limit mode and schedule configuration, one question at a time
 - **Bonus time** — grant extra minutes for today only (`/time add 30`)
 - **Shorts control** — toggle YouTube Shorts visibility across the entire app
 - **Search-off mode** — for younger kids, `/searchmode off` hides the search bar for a profile so they only see allowlisted channels and videos you've already approved
@@ -101,30 +108,41 @@ Pair it with Google Family Link or Screen Time for the device itself: they turn 
 - **Word filters** — block videos whose titles contain specific words
 - **Search history** — see everything your child has searched for
 - **Starter channels** — curated list of kid-friendly channels (edu + fun) to import on first boot
-- **Update notifications** — a Signal message when a new version is available on GitHub, and `/update` to deploy it
+- **Update notifications** — `/update` pulls, scans and deploys the newest code (production setup only). The automatic "new version" message follows releases of the upstream project, [GHJJ123/brainrotguard](https://github.com/GHJJ123/brainrotguard), not this repository
 - **PIN lock** — optional PIN gate so only your kid can access the web UI on the right device
 
 ### Privacy & Security
 - **100% self-hosted** — runs entirely on your own hardware inside your home network. No cloud service, no third-party accounts, no subscriptions
 - **No API key needed** — uses [yt-dlp](https://github.com/yt-dlp/yt-dlp) for search and metadata
 - **YouTube embeds** — videos play via `youtube-nocookie.com` by default, which keeps `www.youtube.com` out of your DNS allowlist. If YouTube shows a "confirm you're not a bot" wall, set `BRG_EMBED_HOST=https://www.youtube.com` (see [Configuration](docs/configuration.md#player-embed-origin))
-- **Single-file database** — all data is one SQLite file on your machine. Nothing phones home.
+- **Single-file database** — all data is one SQLite file on your machine. There is no telemetry. The server itself contacts YouTube, Signal, and GitHub (the version check)
 - **Container runs as non-root** — Docker security best practice
 
 ## Toddler mode
 A view for children too young to read, turned on per profile with `/child toddler <name> on`.
-- **Home grid**: big 16:9 picture cards with no titles, a coloured ring and a bar showing how much has been watched. The cards come in a new random order on every visit. A big round button at the bottom swaps in videos that weren't on screen yet, also in a new order.
-- **One player for the whole visit**, in the style of YouTube Kids: tap the video to pause, tap again to play. When paused there's a big play button, a scrub bar with a large handle, a home button and 4 other videos to pick from, two from the same channel when there are any. YouTube's own controls, links and "up next" are hidden. Because the player is never reloaded, sound keeps working after the first tap. If a browser still starts the video muted, a big speaker button turns the sound on.
-- **Channels button** (a TV icon) in the top bar: one big tile per allowed channel, with the channel's logo in the middle. Tap a tile to see that channel's videos.
+- **Home grid**: big 16:9 picture cards with no titles, a coloured ring and a bar showing how much has been watched. The cards are reshuffled whenever you press Home. A big round button at the bottom swaps in videos that weren't on screen yet, also in a new order.
+- **One player for the whole visit**, in the style of YouTube Kids: tap the video to pause, tap again to play. When paused there's a big play button, a scrub bar with a large handle, a home button and 4 other videos to pick from, two from the same channel when there are any. YouTube's own controls and links are hidden.
+- **Up next**: when a video has finished, one big card shows a random video from another channel. It waits for a tap and never starts by itself. The replay button plays the same video again.
+- **Sound**: because the player is never reloaded, sound keeps working after the first tap. If a browser still starts the video muted, a big speaker button turns the sound on.
+- **Channels button** (a TV icon) in the top bar: one big tile per allowed channel, with the channel's logo in the middle and its name below. Tap a tile to see that channel's videos.
 - **Search button** (a magnifying glass) in the top bar: twenty-four big emoji tiles, twelve per screen (dog, baby, cat, bus, car, nature, nursery, school, park, pig, bed, doctor, monkey, dentist, potty, swimming, splash, vegan, sandpit, beach, bath, horse, sea horse, recycling). Tap one to see the approved videos whose title or channel name has that word. No typing, and it never requests or looks up anything new.
-- **Bedtime**: a sleep screen when the daily time is used up or it's outside allowed hours. Videos whose category is out of time today are left off the grid, so a tap never lands on a "time's up" page.
+- **Breaks**: `/eat` and `/dress` pause the video and cover the screen with EAT! or GET DRESSED until you end the break. The video then carries on.
+- **Sleep screen**: a sleeping face when the daily time is used up or it's outside allowed hours. Videos whose category is out of time today are left off the grid, so a tap never lands on a "time's up" page.
 - **Parent gate**: settings, search, requests, history and every adult page sit behind a two-step puzzle: a sum, then a word or letter match. A wrong answer starts the puzzle again, and too many wrong answers lock the gate for a few minutes. There are 5 difficulty levels per profile, set with `/child gate <name> <1-5>` and shown on the settings page.
-- **Installable app**: add it to the home screen on iPad or Android and it opens full screen on the toddler view, with an offline screen that has no text.
+- **Installable app**: add it to the home screen on iPad or Android and it opens full screen on the toddler view, with an offline screen that has no text. Offline support needs HTTPS; see [the setup guide](docs/setup.md#open-it-on-the-tablet).
+
+| Channels | Search |
+|---|---|
+| <img src="docs/screenshots/tablet-toddler-channels.png" alt="Channel tiles with logo and name" width="400"> | <img src="docs/screenshots/tablet-toddler-search.png" alt="Emoji search tiles such as Cat, School and Car" width="400"> |
+| **A finished video: Up next, replay and four suggestions** | **Parent gate** |
+| <img src="docs/screenshots/tablet-toddler-finished.png" alt="The toddler player after a video has finished" width="400"> | <img src="docs/screenshots/tablet-toddler-gate.png" alt="The parent gate asking a sum with four answers" width="400"> |
+| **`/eat`** | **Bedtime mode** |
+| <img src="docs/screenshots/tablet-toddler-eat.png" alt="A plate and the word EAT!" width="400"> | <img src="docs/screenshots/tablet-toddler-bedtime.png" alt="Bedtime mode: only sleepy videos on the grid" width="400"> |
 
 ## Bedtime mode
 - `/bedtime` shows it. `/bedtime 18:30` sets the start (18:30 is the default). `/bedtime off` turns it off. Only admins can use it.
 - From bedtime until the morning, the toddler view shows only approved videos with a sleepy word in the title, such as bed, bedtime, sleep, lullaby or goodnight (English and Norwegian). No match shows the sleeping face.
-- The morning start is the day's schedule start (`/time start`), or 06:00 if none is set. The clock uses `BRG_TIMEZONE`.
+- The morning start is the day's schedule start (`/time start`), or 06:00 if none is set. The clock uses your [time zone](docs/configuration.md#which-settings-win).
 - It works on the home grid, shuffle, channels, search and the play page, and is checked on the server.
 - A page that's already open switches to the bedtime videos by itself within about 20 seconds, and back again in the morning. A video that's already playing may finish.
 
@@ -141,7 +159,7 @@ A view for children too young to read, turned on per profile with `/child toddle
 
 ## Schedules and time limits
 - `/time` shows today's status. `/time edu 120`, `/time fun 60` and `/time 90` set daily limits. `/time start 8am` and `/time stop 7pm` set the hours. `/time add 30` adds bonus minutes for today. `/time <day> ...` sets a different day.
-- `/timer` and `/kill` stop videos now (see above). The time zone for all of this is `BRG_TIMEZONE`.
+- `/timer` and `/kill` stop videos now (see above). All of this uses your [time zone](docs/configuration.md#which-settings-win).
 
 ## Hardening
 - PINs are stored as salted scrypt hashes.
@@ -173,11 +191,14 @@ git clone https://github.com/TIA568B/watch.git watch
 cd watch
 cp .env.example .env
 cp config.example.yaml config.yaml
-# Edit .env: PIN, BRG_TIMEZONE, Signal settings (see docs/setup.md)
+# Edit .env: BRG_PIN
+# Edit config.yaml: watch_limits.timezone
 docker compose up -d
 ```
 
-Open `http://<your-server-ip>:8080` on the kid's tablet.
+This runs the web app only, on `http://localhost:8080` of the server itself. Two more steps make it useful:
+1. **Let the tablet reach it.** The port listens on localhost only. Put HTTPS in front, or open it on your LAN: [Open it on the tablet](docs/setup.md#open-it-on-the-tablet).
+2. **Turn on approvals.** This Compose file has no Signal service. The production one does: [Set up approvals](docs/setup.md#step-3-set-up-approvals).
 
 **Important:** You'll also want to [lock down the kid's device](docs/setup.md#step-5-lock-down-the-kids-device) so they can't bypass Watch by opening YouTube directly.
 
@@ -193,7 +214,7 @@ Open `http://<your-server-ip>:8080` on the kid's tablet.
 
 > **Why Signal?** End-to-end encrypted, already on your phone, and the bot runs on your own server through signal-cli.
 
-> **Network note:** Watch runs on your home network. Your child's device needs to be on the same network to access the web UI. You can approve/deny from anywhere via Signal — you don't need to be home for that part.
+> **Network note:** Watch runs on your home network. Your child's device needs to be on the same network (or your Tailscale network) to access the web UI. You can approve/deny from anywhere via Signal — you don't need to be home for that part.
 
 ## Documentation
 

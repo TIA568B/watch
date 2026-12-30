@@ -6,11 +6,9 @@ All configuration lives in two files:
 ```
 BRG_PIN=1234
 BRG_BASE_URL=http://192.168.1.100:8080
-BRG_TIMEZONE=Europe/London
-BRG_NOTIFY_BACKEND=signal
-BRG_SIGNAL_ACCOUNT=<bot number, E.164>
-BRG_SIGNAL_ADMIN=<admin number or Signal UUID>,<another>
 ```
+
+The production setup keeps its settings, Signal included, in `prod/.env` and has no `config.yaml`.
 
 **`config.yaml`** — app behavior (references `.env` variables via `${VAR}` syntax):
 ```yaml
@@ -37,9 +35,17 @@ database:
 
 watch_limits:
   daily_limit_minutes: 120       # 0 = unlimited (global fallback when no category limits set)
-  timezone: America/New_York     # your local timezone (BRG_TIMEZONE). Schedules, limits and bedtime use it
+  timezone: America/New_York     # your local timezone. Schedules, limits and bedtime use it
   notify_on_limit: true          # notify parent when limit is hit
 ```
+
+### Which settings win
+
+- **With a `config.yaml`**, the settings it covers (`app`, `web`, `youtube`, `database`, `watch_limits`) come from that file, or from the built-in default when a line is missing. Their variables, such as `BRG_TIMEZONE`, `BRG_LOCALE` or `BRG_DAILY_LIMIT_MINUTES`, are ignored. To use one anyway, write `${VAR}` in the file, as the example does with `pin: ${BRG_PIN}`.
+- **Without a `config.yaml`**, everything comes from the variables below.
+- **Read either way**: `BRG_BASE_URL` and `BRG_EMBED_HOST` (when the file doesn't set them), `BRG_NOTIFY_BACKEND`, `BRG_SIGNAL_*`, `BRG_HTTPS_ONLY`, `BRG_FORWARDED_ALLOW_IPS`, `BRG_TODDLER_PROFILES`, `BRG_GATE_LEVEL`, `BRG_HA_TOKEN_FILE`, `BRG_HA_TOKEN` and `BRG_UPDATE_DIR`.
+
+With Docker, a variable in `.env` reaches the app only if the Compose file passes it on. `docker-compose.yml` passes `BRG_PIN`, `BRG_BASE_URL`, `BRG_HTTPS_ONLY`, `BRG_GATE_LEVEL` and `BRG_TODDLER_PROFILES`. `docker-compose.example.yml` passes `BRG_PIN` only. Add others under `environment:`. `prod/docker-compose.prod.yml` passes everything in `prod/.env`.
 
 ### Language and Time Format
 
@@ -72,7 +78,7 @@ For contributors adding another language, see the locale guide in [`i18n/locales
 - `https://www.youtube-nocookie.com` — the default. Keeps `www.youtube.com` out of the DNS allowlist entirely, so DNS-level blocking (see [setup.md](setup.md#dns-blocking-optional-second-layer)) stays effective.
 - `https://www.youtube.com` — drops DNS enforcement (playback needs `www.youtube.com` whitelisted, and DNS can't tell an embedded player apart from a browser tab on that domain) but keeps the signed-in Google session, which avoids YouTube's "confirm you're not a bot" wall on embedded playback.
 
-Any other value falls back to the nocookie default.
+With `docker-compose.yml`, set `embed_host` in `config.yaml`. In production, set `BRG_EMBED_HOST` in `prod/.env`. Any other value falls back to the nocookie default.
 
 ### Home Assistant API
 
@@ -91,7 +97,9 @@ When category limits are set, they replace the global `daily_limit_minutes`. Whe
 
 Channels are tagged when allowlisted (`/channel allow @handle edu`) or recategorized later (`/channel cat <name> edu`). Individual videos are tagged during approval (Approve as Educational / Approve as Fun) or toggled after approval.
 
-If you skip `config.yaml` entirely, everything falls back to environment variables:
+### Environment variables
+
+See [which settings win](#which-settings-win) for when each one is used.
 
 | Variable | Description | Default |
 |----------|-------------|---------|
@@ -120,7 +128,7 @@ If you skip `config.yaml` entirely, everything falls back to environment variabl
 | `BRG_CHANNEL_CACHE_TTL` | Seconds between channel refreshes | `1800` |
 | `BRG_YDL_TIMEOUT` | Seconds for one yt-dlp call | `30` |
 | `BRG_LOG_LEVEL` | `debug`, `info`, `warning`, `error` | `info` |
-| `BRG_SESSION_SECRET` | Key for session cookies | made at start |
+| `BRG_SESSION_SECRET` | Key for session cookies | made at first start and kept in the database |
 | `BRG_HTTPS_ONLY` | Mark cookies secure (use `0` only for plain HTTP on a LAN) | `1` |
 | `BRG_FORWARDED_ALLOW_IPS` | Proxy addresses whose forwarded headers are trusted | `127.0.0.1` |
 | `BRG_TODDLER_PROFILES` | Comma list of profile names set to toddler mode at start | — |
@@ -135,4 +143,4 @@ The toddler view's Search screen shows one emoji tile per term. To add one:
 
 1. Add a `SearchTerm(...)` line to `SEARCH_TERMS` in `web/search_terms.py`: an id (lower case, `[a-z0-9-]+`), an emoji, a label and the matching words (English and Norwegian). A video matches when its title or channel name holds one of the words as a whole word (a trailing `s` or `es` is allowed).
 2. Add the Norwegian label to `i18n/locales/nb.py`.
-3. Run `pytest tests/test_toddler.py`. The tests expect the nine first-release terms in order, so add yours after them. The screen shows 12 tiles at a time and scrolls by row for more.
+3. Run `pytest tests/test_toddler.py`. One test lists every term in order and counts them, so add yours there too. The screen shows 12 tiles at a time, in a new order on every load, and scrolls by row for more.

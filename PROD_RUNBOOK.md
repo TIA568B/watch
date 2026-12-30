@@ -70,6 +70,8 @@ Undo: `tailscale serve --https=10000 off`. Funnel is not used, so the app is not
 Tested on 2026-12-19: a restore from a stopped container and a restore from a running one both ended healthy with the profile intact.
 
 ### Update
+For an installed app only: step 1 needs the running container. First install: [docs/setup.md](docs/setup.md#first-start).
+
 `prod/update.sh`:
 1. Backs up.
 2. Tags the running image as `kidsafe-prod:rollback`.
@@ -205,7 +207,7 @@ Watch has its own number, `+44WATCH_NUMBER`. It must be able to receive an SMS o
 
    Type the code when asked. The script then:
    - saves `BRG_SIGNAL_ACCOUNT` and `BRG_SIGNAL_ADMIN` in `prod/.env`;
-   - names the profile "Watch";
+   - names the profile "Watch" (the app then sets `BRG_SIGNAL_NAME`, by default `ApprovalBot`, at its next start);
    - restarts signal-cli and the app;
    - prints the status.
 
@@ -222,7 +224,8 @@ Watch has its own number, `+44WATCH_NUMBER`. It must be able to receive an SMS o
 `prod/signal_register.sh status` lists the accounts signal-cli knows and shows the prod status.
 
 ### Using it
-- Approval requests go to the group, with reply codes:
+- Approval requests go to the group, each with a poll: tap an option. The first vote decides.
+- With polls off (`BRG_SIGNAL_POLLS=0`), or when a poll can't be sent, the choices are reply codes:
   - `A 12` approves (Fun), `E 12` approves (Edu), `D 12` denies, `B 12` blocks the channel;
   - `12 4` picks option 4 of message #12.
   - Either parent can answer. A code works once (the other parent gets "used/expired"), and it expires after 24 h.
