@@ -804,3 +804,11 @@ def test_player_has_a_slot_for_up_next_and_four_suggestions(store):
 def test_up_next_is_hidden_while_paused():
     css = open("web/static/toddler.css", encoding="utf-8").read()
     assert '.tplayer[data-state="paused"] .tp-upnext { display: none; }' in css
+
+
+def test_replay_icon_only_when_ended_and_late_ended_is_ignored():
+    css = open("web/static/toddler.css", encoding="utf-8").read()
+    js = open("web/static/toddler-player.js", encoding="utf-8").read()
+    assert ".tp-icon-replay, .tp-icon-pause { display: none; }" in css
+    assert '.tplayer[data-state="ended"] .tp-icon-replay { display: block; }' in css
+    assert "if (state() === 'loading') return;" in js

@@ -99,6 +99,11 @@
 
     // One clock for everything that happens each second of playback.
     setInterval(function () {
+        // Follow the real player: if it is playing, show play/pause, never replay.
+        try {
+            if (player && started && !timesUpShown && state() !== 'closed' && state() !== 'playing'
+                && player.getPlayerState() === YT.PlayerState.PLAYING) setState('playing');
+        } catch (e) {}
         if (state() !== 'playing') return;
         playSeconds++;
         if (playSeconds >= 10) report(false, false);
@@ -219,6 +224,11 @@
             savePosition();
             report(false, false);
         } else if (e.data === YT.PlayerState.ENDED) {
+            // A late "ended" from the last video can arrive while the next one loads: ignore it,
+            // so replay only shows once this video has really finished.
+            if (state() === 'loading') return;
+            var d = duration();
+            if (d > 0 && now() < d - 2) return;
             started = true;
             root.classList.add('tp-started');
             setState('ended');
