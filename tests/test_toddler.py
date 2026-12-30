@@ -754,3 +754,30 @@ def test_toddler_list_and_play_respect_phaseout(store, monkeypatch):
     assert html.count('class="tcard') == 3                              # only channel B is left
     assert c.get(f"/toddler/play/{ids[0]}").status_code == 404          # A refused by id
     assert c.get(f"/toddler/play/{ids[1]}").status_code == 200          # B still plays
+
+
+def test_pick_up_next_is_another_channel_and_not_phased_out():
+    from web.routers.toddler import pick_up_next
+    cur = {"video_id": "a0", "channel_name": "A", "channel_id": "UCa"}
+    videos = [cur, {"video_id": "a1", "channel_name": "A", "channel_id": "UCa"},
+              {"video_id": "b1", "channel_name": "B", "channel_id": "UCb"},
+              {"video_id": "c1", "channel_name": "C", "channel_id": "UCc"}]
+    out = {pick_up_next(videos, cur, [])["video_id"] for _ in range(60)}
+    assert out == {"b1", "c1"}
+    phased = [{"channel_name": "B", "channel_id": "UCb", "started_at": 1, "ends_at": 2}]
+    assert {pick_up_next(videos, cur, phased)["video_id"] for _ in range(30)} == {"c1"}
+    assert pick_up_next([cur, videos[1]], cur, []) is None
+
+
+def test_play_returns_one_up_next_from_another_channel_and_not_in_suggestions(store):
+    c = _client(store)
+    _with_channels(c, {"UCa": ("A", ["a0000000001", "a0000000002"]), "UCb": ("B", ["b0000000001", "b0000000002"])})
+    d = c.get("/toddler/play/a0000000001").json()
+    assert d["up_next"]["video_id"].startswith("b")
+    assert d["up_next"]["video_id"] not in [s["video_id"] for s in d["suggestions"]]
+
+
+def test_play_has_no_up_next_with_one_channel(store):
+    c = _client(store)
+    _with_channels(c, {"UCa": ("A", ["a0000000001", "a0000000002"])})
+    assert c.get("/toddler/play/a0000000001").json()["up_next"] is None
