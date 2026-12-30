@@ -11,7 +11,7 @@
 - Home Assistant integration renamed to Watch (0.2.0). The integration domain is now `watch` (was `kidsafe`), the folder is `custom_components/watch`, services are `watch.*`, and the card is `custom:watch-card` (`watch-card.js`). Nobody had installed it yet, so there is no migration. README and `docs/home-assistant.md` carry the Add to Home Assistant (HACS) and config-flow buttons.
 
 **Added**
-- Toddler player: an Up next card on the paused and finished screen. It is one random video from another channel, never from a channel being phased out, and it follows bedtime mode. It never starts by itself. The big Play button still replays the video.
+- Toddler player: an Up next card on the paused and finished screen, big in the top right, with four suggestions along the bottom. It is one random video from another channel, never from a channel being phased out, and it follows bedtime mode. It never starts by itself. The big Play button still replays the video.
 - Toddler search: a Recycling tile (♻️).
 - `/channel list [blocked] [page]`: the channel names, 20 per page.
 - `/phaseout <channel> [Nd]`: remove an allowed channel gradually. For N days (1 to 30, default 1) the child sees a falling share of its videos, then at local midnight the channel is removed like `/channel unallow`. `/phaseout` lists them, `/phaseout cancel <channel>` ends one early. See `docs/bot-commands.md`.
