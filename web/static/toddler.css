@@ -173,8 +173,8 @@ body.tp-open { overflow: hidden; overscroll-behavior: none; }
     width: min(66vw, 62vh * 16 / 9); }
 .tp-upnext:empty { display: none; }
 .tp-upnext .tcard { width: 100%; }
-.tplayer.tp-has-upnext .tp-big { left: 16%; }
-.tplayer.tp-has-upnext .tp-big:active { transform: translate(-50%, -50%) scale(0.94); }
+.tplayer[data-state="paused"] .tp-upnext { display: none; }      /* only a finished video offers Up next */
+.tplayer.tp-has-upnext[data-state="ended"] .tp-big { left: 16%; }
 
 /* Play/pause to the left of the scrub bar (the big centre button and tapping the video work too). */
 .tp-controls { display: flex; align-items: center; gap: var(--gap); }
