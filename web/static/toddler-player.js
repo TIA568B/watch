@@ -602,6 +602,8 @@
                     if (state() === 'closed') window.location.replace('/toddler');
                     return;
                 }
+                // The app was updated: load the new page once nothing is playing.
+                if (d.v && cfg.v && d.v !== cfg.v && state() === 'closed') { window.location.replace('/toddler'); return; }
                 if (typeof d.bedtime !== 'boolean' || d.bedtime === cfg.bedtime) return;
                 return refreshVideos().then(function (done) { if (done) cfg.bedtime = d.bedtime; });
             })

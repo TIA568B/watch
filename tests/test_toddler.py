@@ -832,3 +832,11 @@ def test_eat_endpoint_needs_a_toddler_profile(store):
     c = _client(store)
     store.set_toddler_mode("kid", False)
     assert c.get("/toddler/eat").status_code == 404
+
+
+def test_now_and_page_carry_the_same_version(store):
+    import json, re
+    c = _client(store)
+    v = c.get("/toddler/now").json()["v"]
+    cfg = json.loads(re.search(r'id="tp-config"[^>]*>(.*?)</script>', c.get("/toddler").text, re.S).group(1))
+    assert v and cfg["v"] == v

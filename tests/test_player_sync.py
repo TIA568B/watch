@@ -143,3 +143,12 @@ def test_pages_load_the_sync_script_and_the_service_worker_never_caches_it(clien
     assert "player-sync.js" not in sw.split("STATIC_ASSETS")[1].split("];")[0]
     store.set_toddler_mode("kid", False)
     assert "/static/player-sync.js?v=" in client.get("/watch/vid00000000").text
+
+
+def test_eat_tells_a_playing_player_to_pause(client, store):
+    from data import playback_stop as ps
+    ps.set_eat(store, True)
+    assert _sync(client).json()["command"] == {"id": "eat", "type": "pause", "video_id": ""}
+    assert _sync(client, state="paused").json() == {}
+    ps.set_eat(store, False)
+    assert _sync(client).json() == {}
