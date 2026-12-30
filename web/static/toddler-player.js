@@ -145,11 +145,13 @@
     });
 
     // --- suggestions shown when paused or finished ---
-    function renderSuggestions(list) {
+    function renderSuggestions(list, upNext) {
         while (next.firstChild) next.removeChild(next.firstChild);
-        (list || []).forEach(function (s, i) {
+        // Up next is one big card first. It never starts by itself: a tap plays it.
+        var items = upNext ? [upNext].concat((list || []).slice(0, 2)) : (list || []);
+        items.forEach(function (s, i) {
             var a = document.createElement('a');
-            a.className = 'tcard c' + (i % 4);
+            a.className = 'tcard c' + (i % 4) + (upNext && i === 0 ? ' tupnext' : '');
             a.href = '/watch/' + s.video_id;
             a.setAttribute('data-vid', s.video_id);
             a.setAttribute('aria-label', s.title || '');
@@ -267,7 +269,7 @@
                 }
                 confirmed = vid;
                 remaining = typeof d.remaining_sec === 'number' ? d.remaining_sec : -1;
-                renderSuggestions(d.suggestions);
+                renderSuggestions(d.suggestions, d.up_next);
             })
             .catch(function () {});
     }
