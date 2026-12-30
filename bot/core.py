@@ -7,13 +7,11 @@ import logging
 from pathlib import Path
 from typing import Optional
 
-import aiohttp
-from urllib.parse import urlparse
 from bot.ui import Button, Context, ForceReply, Keyboard, Update
 
 from bot.helpers import (
     _md, _answer_bg, _edit_msg,
-    MD, _GITHUB_REPO, _UPDATE_CHECK_INTERVAL,
+    MD,
 )
 from bot.callback_router import CallbackRoute, match_route
 from bot.activity import ActivityMixin
@@ -58,7 +56,6 @@ class BrainRotGuardBot(SetupMixin, ApprovalMixin, ChannelMixin, TimeLimitMixin, 
         self._pending_cmd: dict[int, dict] = {}  # chat_id -> pending child-scoped command
         self.on_channel_change = None  # callback when channel lists change
         self.on_video_change = None  # callback when video status changes
-        self._update_check_task = None  # background version check loop
         self._update_result_task = None  # reports /update results from the host
         self._phaseout_task = None  # removes channels when their /phaseout ends
         # Load starter channels
@@ -197,7 +194,6 @@ class BrainRotGuardBot(SetupMixin, ApprovalMixin, ChannelMixin, TimeLimitMixin, 
         (via channel_id) for the channel row. Also backfills channel_id on the
         video row if provided.
         """
-        import asyncio
         cs = self._child_store(profile_id)
         async def _resolve():
             try:
@@ -268,91 +264,9 @@ class BrainRotGuardBot(SetupMixin, ApprovalMixin, ChannelMixin, TimeLimitMixin, 
 
     async def stop(self) -> None:
         """Stop the background loops."""
-        for task in (self._update_check_task, self._update_result_task, self._phaseout_task):
+        for task in (self._update_result_task, self._phaseout_task):
             if task:
                 task.cancel()
-
-    async def _version_check_loop(self) -> None:
-        """Periodically check GitHub for new releases. Stops after notifying."""
-        await asyncio.sleep(60)  # initial delay
-        while True:
-            try:
-                if await self._check_for_updates():
-                    return  # notified — stop checking
-            except asyncio.CancelledError:
-                return
-            except Exception as e:
-                logger.debug(f"Version check failed: {e}")
-            await asyncio.sleep(_UPDATE_CHECK_INTERVAL)
-
-    async def _check_for_updates(self) -> bool:
-        """Fetch latest GitHub release and notify admin if newer. Returns True if notified."""
-        from version import __version__
-
-        # Already notified once — don't notify again
-        if self.video_store.get_setting("last_notified_version"):
-            return True
-
-        url = f"https://api.github.com/repos/{_GITHUB_REPO}/releases/latest"
-        timeout = aiohttp.ClientTimeout(total=10)
-        async with aiohttp.ClientSession(timeout=timeout) as session:
-            async with session.get(url) as resp:
-                if resp.status != 200:
-                    return False
-                # Cap response size to prevent memory abuse
-                raw = await resp.read()
-                if len(raw) > 100_000:
-                    return False
-                import json as _json
-                data = _json.loads(raw)
-
-        tag = data.get("tag_name", "")
-        latest = tag.lstrip("v")
-        if not latest:
-            return False
-
-        def _ver(v: str) -> tuple:
-            return tuple(int(x) for x in v.split("."))
-
-        try:
-            if _ver(latest) <= _ver(__version__):
-                return False
-        except (ValueError, TypeError):
-            return False
-
-        body = data.get("body", "") or ""
-        if len(body) > 500:
-            body = body[:500] + "..."
-        html_url = data.get("html_url", "")
-        if not html_url or urlparse(html_url).netloc != "github.com":
-            return False
-
-        text = (
-            self.tr(
-                "**{app_name} v{latest} available** (you have v{current})\n\n"
-                "{body}\n\n"
-                "[View release]({url})",
-                app_name=self.tr("App Name"),
-                latest=latest,
-                current=__version__,
-                body=body,
-                url=html_url,
-            )
-        )
-        try:
-            await self._app.bot.send_message(
-                chat_id=self.admin_chat_target,
-                text=_md(text),
-                parse_mode=MD,
-                disable_web_page_preview=True,
-            )
-            logger.info(f"Notified admin about v{latest}")
-        except Exception as e:
-            logger.error(f"Failed to send update notification: {e}")
-            return False
-
-        self.video_store.set_setting("last_notified_version", latest)
-        return True
 
     # -- Callback route table ------------------------------------------------
     # Each route maps a callback_data prefix to a handler method.

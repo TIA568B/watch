@@ -9,9 +9,6 @@ from bot.ui import MARKDOWN, Button
 
 MD = MARKDOWN   # parse_mode for text written in the bot's light markdown (bot/textfmt.py)
 
-_GITHUB_REPO = "GHJJ123/brainrotguard"
-_UPDATE_CHECK_INTERVAL = 43200  # 12 hours
-
 
 def _md(text: str) -> str:
     """Mark text as the bot's light markdown. Send it with parse_mode=MD; Signal renders the styles."""

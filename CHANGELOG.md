@@ -2,6 +2,7 @@
 ## Unreleased
 
 **Removed**
+- The automatic "new version" message. It followed releases of the original project, not this one. `/update` is unchanged.
 - The Unraid template (`unraid-template.xml`) and the Unraid install guide. Watch is not run on Unraid.
 
 **Changed**

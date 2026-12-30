@@ -580,7 +580,6 @@ class SignalBot(BrainRotGuardBot):
             await self._send_setup_hub_if_first_run()
         except Exception as e:
             logger.warning("Signal first-run message failed: %s", type(e).__name__)
-        self._update_check_task = asyncio.create_task(self._version_check_loop())
         self._phaseout_task = asyncio.create_task(self._phaseout_loop())
         self._start_update_result_loop()
 
@@ -598,7 +597,7 @@ class SignalBot(BrainRotGuardBot):
             logger.warning("Signal profile name not set: %s", type(e).__name__)
 
     async def stop(self) -> None:
-        for task in (self._task, self._update_check_task, self._update_result_task, self._phaseout_task):
+        for task in (self._task, self._update_result_task, self._phaseout_task):
             if task:
                 task.cancel()
         await self.transport.client.aclose()

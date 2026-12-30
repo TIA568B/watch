@@ -108,14 +108,14 @@ Pair it with Google Family Link or Screen Time for the device itself: they turn 
 - **Word filters** — block videos whose titles contain specific words
 - **Search history** — see everything your child has searched for
 - **Starter channels** — curated list of kid-friendly channels (edu + fun) to import on first boot
-- **Update notifications** — `/update` pulls, scans and deploys the newest code (production setup only). The automatic "new version" message follows releases of the upstream project, [GHJJ123/brainrotguard](https://github.com/GHJJ123/brainrotguard), not this repository
+- **Update from chat** — `/update` pulls, scans and deploys the newest code, then reports the result (production setup only)
 - **PIN lock** — optional PIN gate so only your kid can access the web UI on the right device
 
 ### Privacy & Security
 - **100% self-hosted** — runs entirely on your own hardware inside your home network. No cloud service, no third-party accounts, no subscriptions
 - **No API key needed** — uses [yt-dlp](https://github.com/yt-dlp/yt-dlp) for search and metadata
 - **YouTube embeds** — videos play via `youtube-nocookie.com` by default, which keeps `www.youtube.com` out of your DNS allowlist. If YouTube shows a "confirm you're not a bot" wall, set `BRG_EMBED_HOST=https://www.youtube.com` (see [Configuration](docs/configuration.md#player-embed-origin))
-- **Single-file database** — all data is one SQLite file on your machine. There is no telemetry. The server itself contacts YouTube, Signal, and GitHub (the version check)
+- **Single-file database** — all data is one SQLite file on your machine. There is no telemetry. The app contacts only YouTube and Signal
 - **Container runs as non-root** — Docker security best practice
 
 ## Toddler mode

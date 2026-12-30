@@ -44,7 +44,7 @@ Out of scope:
 
 Watch is designed as a self-hosted, single-family application. Key security properties:
 
-- **No external data collection** — all data stays on the host, no telemetry. Outbound traffic goes to YouTube, Signal, and GitHub (a version check that sends no user data)
+- **No external data collection** — all data stays on the host, no telemetry. The app contacts only YouTube and Signal
 - **PIN-gated web UI** — optional session-based PIN auth with rate limiting
 - **Admin-only Signal bot** — commands and approvals accepted only from allow-listed admins (`BRG_SIGNAL_ADMIN`), in the approvals group or a direct chat
 - **Parent gate** — grown-up pages need a maths and a word puzzle; answers stay on the server

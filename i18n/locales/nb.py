@@ -518,7 +518,6 @@ TRANSLATIONS: dict[str, str] = {
     "{minutes}m/day": "{minutes} m/dag",
     "{minutes}m edu": "{minutes} m læring",
     "{minutes}m fun": "{minutes} m moro",
-    "**{app_name} v{latest} available** (you have v{current})\n\n{body}\n\n[View release]({url})": "**{app_name} v{latest} er tilgjengelig** (du har v{current})\n\n{body}\n\n[Se utgivelse]({url})",
     "Auto-approved!": "Autogodkjent!",
     "Autoload enabled{ctx}": "Autoinnlasting aktivert{ctx}",
     "Autoload disabled{ctx}": "Autoinnlasting deaktivert{ctx}",
