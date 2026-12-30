@@ -799,3 +799,8 @@ def test_player_has_a_slot_for_up_next_and_four_suggestions(store):
     _with_channels(c, {"UCa": ("A", [f"a{i:010d}" for i in range(6)]), "UCb": ("B", [f"b{i:010d}" for i in range(6)])})
     d = c.get("/toddler/play/a0000000000").json()
     assert d["up_next"]["video_id"].startswith("b") and len(d["suggestions"]) == 4
+
+
+def test_up_next_is_hidden_while_paused():
+    css = open("web/static/toddler.css", encoding="utf-8").read()
+    assert '.tplayer[data-state="paused"] .tp-upnext { display: none; }' in css
