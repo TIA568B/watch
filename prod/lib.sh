@@ -2,7 +2,7 @@
 PROD_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export REPO_DIR="$(dirname "$PROD_DIR")"
 # The app's HTTPS address: PROD_URL, else BRG_BASE_URL from prod/.env.
-URL="${PROD_URL:-$(sed -n 's/^BRG_BASE_URL=//p' "$PROD_DIR/.env" 2>/dev/null | tail -1)}"
+URL="${PROD_URL:-$(sed -n 's/^BRG_BASE_URL=//p' "$PROD_DIR/.env" 2>/dev/null | tail -1 || true)}"
 BACKUPS="$PROD_DIR/backups"
 DC() { docker compose -p kidsafe-prod -f "$PROD_DIR/docker-compose.prod.yml" --env-file "$PROD_DIR/.env" "$@"; }
 health() { docker inspect -f '{{.State.Health.Status}}' "${1:-kidsafe-prod}" 2>/dev/null || echo missing; }
