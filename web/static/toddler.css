@@ -128,10 +128,13 @@ body.tp-open { overflow: hidden; overscroll-behavior: none; }
 /* Until playback has started once, taps go straight to the video (iPad needs that first tap inside it). */
 .tplayer:not(.tp-started) .tp-tap { pointer-events: none; }
 
-.tp-home, .tp-big, .tp-bottom, .tp-timesup, .tp-sound { position: absolute; z-index: 2; transition: opacity .2s; }
+.tp-home, .tp-big, .tp-bottom, .tp-upnext, .tp-timesup, .tp-sound { position: absolute; z-index: 2; transition: opacity .2s; }
 .tplayer[data-state="playing"] .tp-home,
 .tplayer[data-state="playing"] .tp-big,
 .tplayer[data-state="playing"] .tp-bottom,
+.tplayer[data-state="playing"] .tp-upnext,
+.tplayer[data-state="loading"] .tp-upnext,
+.tplayer[data-state="timesup"] .tp-upnext,
 .tplayer[data-state="loading"] .tp-big,
 .tplayer[data-state="loading"] .tp-bottom,
 .tplayer[data-state="timesup"] .tp-big,
@@ -165,6 +168,14 @@ body.tp-open { overflow: hidden; overscroll-behavior: none; }
 
 .tp-bottom { left: 0; right: 0; bottom: 0; padding: 0 var(--gap) var(--gap); display: flex; flex-direction: column; gap: var(--gap); }
 
+/* Up next: one big card top right, most of the screen. The replay button moves left to make room. */
+.tp-upnext { z-index: 3; top: calc(var(--gap) + env(safe-area-inset-top, 0px)); right: calc(var(--gap) + env(safe-area-inset-right, 0px));
+    width: min(66vw, 62vh * 16 / 9); }
+.tp-upnext:empty { display: none; }
+.tp-upnext .tcard { width: 100%; }
+.tplayer.tp-has-upnext .tp-big { left: 16%; }
+.tplayer.tp-has-upnext .tp-big:active { transform: translate(-50%, -50%) scale(0.94); }
+
 /* Play/pause to the left of the scrub bar (the big centre button and tapping the video work too). */
 .tp-controls { display: flex; align-items: center; gap: var(--gap); }
 .tp-toggle { flex: none; width: 13vmin; height: 13vmin; padding: 0; border-radius: 50%; border: 0; background: #fff;
@@ -184,7 +195,6 @@ body.tp-open { overflow: hidden; overscroll-behavior: none; }
     border-radius: 50%; background: #fff; border: 1vmin solid #b48af2; }
 .tp-scrub input::-moz-range-thumb { width: 6vmin; height: 6vmin; border-radius: 50%; background: #fff; border: 1vmin solid #b48af2; }
 
-.tp-next .tupnext { grid-column: span 2; }
 .tp-next { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gap); }
 
 .tp-timesup { inset: 0; display: none; align-items: center; justify-content: center; font-size: 40vmin; background: #0e0d14; }
