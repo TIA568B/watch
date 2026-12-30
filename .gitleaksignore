@@ -1,3 +1,4 @@
 # Known false positive: a comment that said "no Telegram token" in the staging compose file. Not a secret; reworded later.
-# Fingerprint format: commit:file:rule:line
+# Fingerprint format: commit:file:rule:line (history was rewritten on 2026-12-30, so the same comment has two commit ids)
 38b75a0402e2b904f3ed8296e489b53277dc3001:security/staging/docker-compose.staging.yml:generic-api-key:2
+6d483b26ede6556de7d3cce05d19736f19cf5c28:security/staging/docker-compose.staging.yml:generic-api-key:2
