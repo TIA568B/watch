@@ -24,7 +24,7 @@ Details and assumptions are in `CHANGES.md`. The CSP is unchanged.
 | Log | "Notify backend: Signal", "Signal bot started (2 admin number(s))" |
 | Tailnet URL | HTTP 200 |
 
-Smoke test on `https://machine.tailnet.ts.net:10000`, toddler profile, gate closed:
+Smoke test on the prod URL, toddler profile, gate closed:
 - `/toddler`: 200, 6 pages, 48 tiles, 6 dots. All 48 tile links go to `/toddler/play/...`, none to `/watch/`.
 - `/watch/<id>`, `/search`, `/history` typed by hand: 303 to `/toddler/gate`. `/` goes to `/toddler`.
 - A wrong gate answer was rejected (wrong-answer screen shown). `/toddler/settings` stayed 303 to the gate.
