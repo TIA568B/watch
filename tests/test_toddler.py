@@ -791,3 +791,11 @@ def test_channels_come_in_a_new_order_each_load(store):
     orders = {tuple(ch["name"] for ch in c.get("/toddler/channels").json()["channels"]) for _ in range(10)}
     assert len(orders) > 1
     assert all(sorted(o) == sorted(f"Chan {i}" for i in range(8)) for o in orders)
+
+
+def test_player_has_a_slot_for_up_next_and_four_suggestions(store):
+    c = _client(store)
+    assert 'id="tp-upnext"' in c.get("/toddler").text
+    _with_channels(c, {"UCa": ("A", [f"a{i:010d}" for i in range(6)]), "UCb": ("B", [f"b{i:010d}" for i in range(6)])})
+    d = c.get("/toddler/play/a0000000000").json()
+    assert d["up_next"]["video_id"].startswith("b") and len(d["suggestions"]) == 4
