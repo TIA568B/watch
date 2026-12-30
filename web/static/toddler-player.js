@@ -669,6 +669,7 @@
                     position: Math.floor(now()), duration: Math.floor(duration())};
         },
         onCommand: function (c) {
+            if (c.id === 'eat') { setEat(true); return; }      // meal time: remember to carry on after
             if (c.type === 'pause') { try { player.pauseVideo(); } catch (e) {} }
             else if (c.type === 'play') play();
             else if (c.type === 'skip' && /^[A-Za-z0-9_-]{11}$/.test(c.video_id || '')) open(c.video_id, state() === 'closed');
