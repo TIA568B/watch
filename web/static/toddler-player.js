@@ -228,9 +228,9 @@
         } else if (e.data === YT.PlayerState.ENDED) {
             // A late "ended" from the last video can arrive while the next one loads: ignore it,
             // so replay only shows once this video has really finished.
+            // (The iPad can report position 0 at the end, so the video id is checked, not the time.)
             if (state() === 'loading') return;
-            var d = duration();
-            if (d > 0 && now() < d - 2) return;
+            try { var vd = player.getVideoData(); if (vd && vd.video_id && vd.video_id !== current) return; } catch (err) {}
             started = true;
             root.classList.add('tp-started');
             setState('ended');

@@ -825,6 +825,8 @@ def test_replay_icon_only_when_ended_and_late_ended_is_ignored():
     assert ".tp-icon-replay, .tp-icon-pause { display: none; }" in css
     assert '.tplayer[data-state="ended"] .tp-icon-replay { display: block; }' in css
     assert "if (state() === 'loading') return;" in js
+    assert "now() < d - 2" not in js          # the iPad reports 0 at the end; check the id instead
+    assert "vd.video_id !== current" in js
 
 
 @pytest.mark.parametrize("name,word", [("eat", "EAT!"), ("dress", "GET DRESSED")])
