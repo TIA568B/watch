@@ -5,6 +5,7 @@
 - The Unraid template (`unraid-template.xml`) and the Unraid install guide. Watch is not run on Unraid.
 
 **Changed**
+- `/eat` also pauses a player through the player link, so a page opened before the update obeys it. An open toddler page reloads itself after an update once nothing is playing.
 - The `/channel starter` list is now the 20 channels in use, replacing the original 15.
 - Toddler view: the search tiles and the channel list come in a new order on every load. Each channel tile shows the channel name.
 - Toddler view: every Home button now goes to the main screen and loads a new set of videos. The one in the player used to step back to the channel or search the video was opened from.
