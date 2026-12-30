@@ -141,7 +141,7 @@ async def toddler_home(request: Request, v: str = "", new: str = ""):
         "player_config": {
             "profileId": cs.profile_id,
             "bedtime": bedtime_on(request.app.state, cs),      # what this grid was made for; see /toddler/now
-            "eat": playback_stop.eat_on(request.app.state.video_store),      # meal time; see /toddler/eat
+            "brk": playback_stop.break_screen(request.app.state.video_store),      # /eat, /dress; see /toddler/break
             "v": templates.env.globals.get("toddler_v", ""),      # this page's version; see /toddler/now
             # A /watch link lands here with ?v=: open that video straight away.
             "startVideo": v if (v and not asleep and VIDEO_ID_RE.match(v)) else "",
@@ -180,13 +180,13 @@ async def toddler_shuffle(request: Request, seen: str = ""):
     return JSONResponse({"videos": [_card(v) for v in (fresh + again)[:MAX_TILES]]})
 
 
-@router.get("/toddler/eat")
-async def toddler_eat(request: Request):
-    """Is it meal time (/eat)? The player asks every few seconds. Reads one setting, writes nothing."""
+@router.get("/toddler/break")
+async def toddler_break(request: Request):
+    """The break in progress (/eat, /dress) or null. The player asks every few seconds. Writes nothing."""
     profile = _profile(request)
     if not profile or not profile.get("toddler_mode"):
         return JSONResponse({"error": "not_found"}, status_code=404)
-    return JSONResponse({"eat": playback_stop.eat_on(request.app.state.video_store)},
+    return JSONResponse({"break": playback_stop.break_screen(request.app.state.video_store)},
                         headers={"Cache-Control": "no-store"})
 
 

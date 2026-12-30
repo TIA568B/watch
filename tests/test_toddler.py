@@ -814,24 +814,25 @@ def test_replay_icon_only_when_ended_and_late_ended_is_ignored():
     assert "if (state() === 'loading') return;" in js
 
 
-def test_eat_shows_on_home_and_endpoint_and_toggles(store):
+@pytest.mark.parametrize("name,word", [("eat", "EAT!"), ("dress", "GET DRESSED")])
+def test_break_shows_on_home_and_endpoint(store, name, word):
     from data import playback_stop as ps
     c = _client(store)
-    assert c.get("/toddler/eat").json() == {"eat": False}
+    assert c.get("/toddler/break").json() == {"break": None}
+    assert 'id="tbreak" role="img" aria-label="" hidden' in c.get("/toddler").text
+    ps.set_break(store, name)
+    d = c.get("/toddler/break").json()["break"]
+    assert d["name"] == name and d["word"] == word and d["emoji"]
     html = c.get("/toddler").text
-    assert 'id="teat"' in html and 'EAT!' in html
-    assert 'id="teat" role="img" aria-label="EAT!" hidden' in html
-    ps.set_eat(store, True)
-    assert c.get("/toddler/eat").json() == {"eat": True}
-    assert 'id="teat" role="img" aria-label="EAT!" hidden' not in c.get("/toddler").text
-    ps.set_eat(store, False)
-    assert ps.eat_on(store) is False
+    assert f'id="tbreak" role="img" aria-label="{word}">' in html
+    ps.set_break(store, "")
+    assert ps.current_break(store) == ""
 
 
-def test_eat_endpoint_needs_a_toddler_profile(store):
+def test_break_endpoint_needs_a_toddler_profile(store):
     c = _client(store)
     store.set_toddler_mode("kid", False)
-    assert c.get("/toddler/eat").status_code == 404
+    assert c.get("/toddler/break").status_code == 404
 
 
 def test_now_and_page_carry_the_same_version(store):
@@ -842,7 +843,7 @@ def test_now_and_page_carry_the_same_version(store):
     assert v and cfg["v"] == v
 
 
-def test_player_resumes_after_eat_when_it_was_playing():
+def test_player_resumes_after_a_break_when_it_was_playing():
     js = open("web/static/toddler-player.js", encoding="utf-8").read()
-    assert "resumeAfterEat = state() === 'playing'" in js
-    assert "if (!on && was && resumeAfterEat && state() === 'paused') play();" in js
+    assert "resumeAfterBreak = state() === 'playing'" in js
+    assert "if (!on && was && resumeAfterBreak && state() === 'paused') play();" in js

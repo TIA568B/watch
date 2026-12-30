@@ -273,7 +273,8 @@ class CommandsMixin:
                 app_name=self.tr("App Name"),
                 version=__version__,
             )
-            + "**More:**\n`/eat` - Meal time: pause videos and show EAT! (again to end)\n\n"   # English only
+            + "**More:**\n`/eat` - Meal time: pause videos and show EAT! (again to end)\n"
+              "`/dress` - Pause videos and show GET DRESSED (again to end)\n\n"   # English only
             + help_link
         ), parse_mode=MD, disable_web_page_preview=True)
 
