@@ -13,6 +13,7 @@
 - Home Assistant integration renamed to Watch (0.2.0). The integration domain is now `watch` (was `kidsafe`), the folder is `custom_components/watch`, services are `watch.*`, and the card is `custom:watch-card` (`watch-card.js`). Nobody had installed it yet, so there is no migration. README and `docs/home-assistant.md` carry the Add to Home Assistant (HACS) and config-flow buttons.
 
 **Added**
+- `/dress`: like `/eat`, with GET DRESSED and a shirt, and the poll "Are they dressed?". Both share one break setting (`break_mode`).
 - `/eat`: meal time. Every toddler player pauses and shows EAT! with a plate until `/eat` is sent again.
 - Toddler player: an Up next card on the finished screen (not when paused), big in the top right, with four suggestions along the bottom. It is one random video from another channel, never from a channel being phased out, and it follows bedtime mode. It never starts by itself. The big Play button still replays the video.
 - Toddler search: a Recycling tile (♻️).
