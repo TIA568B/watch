@@ -103,12 +103,3 @@ def test_watch_stays_under_the_signal_cap(bot, store):
     day = render(_run(bot, "watch")[0])[0]
     assert len(day) < MAX_TEXT_OUT and "… and 68 more" in day
     assert "last 90 days" in _run(bot, "watch", "365")[0]
-
-
-def test_new_text_is_translated_to_norwegian(store):
-    b = BrainRotGuardBot(admin_chat_id=ADMIN, video_store=store, config=Config(app=AppConfig(locale="nb")))
-    text = render(_run(b, "channel")[0])[0]
-    assert "Tillatte (3)" in text and "Bruk navnet eller @handle" in text
-    assert "Bruk: /channel list" in _run(b, "channel", "list", "x")[0]
-    assert _run(b, "logs", "today")[0] == "Ingen aktivitet i dag."
-    assert "Kommandoer" in _run(b, "help")[0] and "/phaseout" in _run(b, "help")[0]

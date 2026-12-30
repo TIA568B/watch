@@ -581,12 +581,9 @@ def test_search_terms_are_the_twelve_in_order():
     ("dog", {"title": "x", "channel_name": "Puppy Club"}, True),
     ("dog", {"title": "DOG DAY"}, True),
     ("cat", {"title": "Cats at play"}, True),
-    ("dog", {"title": "Hunden Rex", "channel_name": ""}, False),
-    ("dog", {"title": "Liten hund på tur"}, True),
-    ("nature", {"title": "Natur og skog"}, True),
-    ("park", {"title": "Lekeplass på låven"}, True),
-    ("dog", {"title": "Hundeøre og blåbær"}, False),
-    ("park", {"title": "Ny lekeplass"}, True),
+    ("dog", {"title": "Dogma", "channel_name": ""}, False),
+    ("park", {"title": "New playground"}, True),
+    ("bath", {"title": "Bad weather"}, False),
     ("dog", {"title": "Trains", "channel_name": None}, False),
     ("bus", {"title": "The business trip"}, False),
     ("car", {"title": "A scary story"}, False),
@@ -596,7 +593,6 @@ def test_search_terms_are_the_twelve_in_order():
     ("bed", {"title": "Bedtime songs"}, True),
     ("bed", {"title": "Bedroom tour"}, False),
     ("doctor", {"title": "Going to the doctors"}, True),
-    ("doctor", {"title": "Hos legen", "channel_name": ""}, False),
     ("monkey", {"title": "Five little monkeys"}, True),
     ("dentist", {"title": "Brushing teeth song"}, True),
     ("potty", {"title": "Potty training song"}, True),
@@ -634,7 +630,7 @@ def test_search_skips_terms_with_nothing_to_play(store):
     assert [t["id"] for t in c.get("/toddler/search").json()["terms"]] == ["dog"]
 
 
-def test_search_terms_are_all_listed_in_a_new_order_each_load_and_translated(store):
+def test_search_terms_are_all_listed_in_a_new_order_each_load(store):
     from web.search_terms import SEARCH_TERMS
     _one_video_per_term(store)
     c = _client(store)
@@ -643,11 +639,6 @@ def test_search_terms_are_all_listed_in_a_new_order_each_load_and_translated(sto
     assert all(sorted(o) == sorted(t.id for t in SEARCH_TERMS) for o in orders)
     d = c.get("/toddler/search").json()["terms"]
     assert {t["id"]: (t["emoji"], t["label"]) for t in d}["dog"] == ("🐶", "Dog")
-    c.app.state.locale = "nb"
-    assert sorted(t["label"] for t in c.get("/toddler/search").json()["terms"]) == sorted([
-        "Hund", "Baby", "Katt", "Buss", "Bil", "Natur", "Barnehage", "Skole", "Park",
-        "Gris", "Seng", "Lege", "Ape", "Tannlege", "Potte", "Svømming", "Plask", "Vegansk",
-        "Sandkasse", "Strand", "Bad", "Hest", "Sjøhest", "Gjenvinning"])
 
 
 def test_search_endpoints_need_a_toddler_profile_and_a_known_term(store):

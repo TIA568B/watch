@@ -3,7 +3,7 @@
 How the list was chosen: candidate words were counted over the titles of the approved catalogue
 (the catalogue stores no descriptions, so titles are all there is). Words that hit real bedtime videos
 stayed; words that hit unrelated videos ("night" in Bonfire Night, "calm", "moon", "twinkle") were dropped.
-Norwegian and a few common phrases are included so new channels work without a code change.
+A few common phrases are included so new channels work without a code change.
 """
 
 import re
@@ -12,7 +12,6 @@ BEDTIME_WORDS: tuple[str, ...] = (
     "bed", "bedtime", "bed time", "bedtimes", "sleepy", "sleepy time", "sleep", "sleeping", "asleep",
     "goodnight", "good night", "night night", "lullaby", "lullabies", "nap", "naptime", "nap time",
     "sweet dreams", "dreamland",
-    "vuggevise", "vuggeviser", "sovesang", "sov", "sove", "sover", "natta", "god natt", "leggetid", "sengetid",
 )
 
 # Whole word or phrase, case-insensitive, optional s/es suffix (same style as web/search_terms.py).

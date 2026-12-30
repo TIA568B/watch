@@ -68,7 +68,7 @@ sequenceDiagram
 | signal-cli | `signal/`, `prod/docker-compose.prod.yml` | Signal JSON-RPC daemon. Only the app can reach it (internal network, no login on its API). |
 | Data | `data/` | SQLite: videos, profiles, settings (`video_store.py`, `child_store.py`). Bedtime, stop timers and player state have their own modules. |
 | YouTube | `youtube/` | yt-dlp search and metadata. No API key. |
-| Language | `i18n/` | English and Norwegian text. |
+| Text | `i18n/` | UI wording and time formatting. English only. |
 | Home Assistant integration | `homeassistant/` | Custom integration and card. Published to the `hawatch` repository by `homeassistant/publish.sh`. |
 | Ops | `prod/`, `security/` | Update, backup, rollback and Signal scripts. Security scans. |
 

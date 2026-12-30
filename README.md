@@ -104,7 +104,7 @@ Pair it with Google Family Link or Screen Time for the device itself: they turn 
 - **Shorts control** — toggle YouTube Shorts visibility across the entire app
 - **Search-off mode** — for younger kids, `/searchmode off` hides the search bar for a profile so they only see allowlisted channels and videos you've already approved
 - **Watch activity log** — see what was watched, for how long, grouped by category
-- **Localized UI and bot** — English and Norwegian support, with locale-aware or forced 12h/24h time display
+- **24h or 12h clock** — choose how times are shown in the web UI and the bot
 - **Word filters** — block videos whose titles contain specific words
 - **Search history** — see everything your child has searched for
 - **Starter channels** — curated list of kid-friendly channels (edu + fun) to import on first boot
@@ -141,7 +141,7 @@ A view for children too young to read, turned on per profile with `/child toddle
 
 ## Bedtime mode
 - `/bedtime` shows it. `/bedtime 18:30` sets the start (18:30 is the default). `/bedtime off` turns it off. Only admins can use it.
-- From bedtime until the morning, the toddler view shows only approved videos with a sleepy word in the title, such as bed, bedtime, sleep, lullaby or goodnight (English and Norwegian). No match shows the sleeping face.
+- From bedtime until the morning, the toddler view shows only approved videos with a sleepy word in the title, such as bed, bedtime, sleep, lullaby or goodnight. No match shows the sleeping face.
 - The morning start is the day's schedule start (`/time start`), or 06:00 if none is set. The clock uses your [time zone](docs/configuration.md#which-settings-win).
 - It works on the home grid, shuffle, channels, search and the play page, and is checked on the server.
 - A page that's already open switches to the bedtime videos by itself within about 20 seconds, and back again in the morning. A video that's already playing may finish.
@@ -222,7 +222,6 @@ This runs the web app only, on `http://localhost:8080` of the server itself. Two
 - [Home Assistant](docs/home-assistant.md) — token, API, HACS integration, card, Tailscale problems
 - [Running in production](PROD_RUNBOOK.md) — Signal setup, updates, backups, rollback, scheduled jobs
 - [Configuration Reference](docs/configuration.md) — config.yaml options, environment variables, defaults
-- [Locale Guide](i18n/locales/README.md) — how translations work and how to add a new language
 - [Bot Commands](docs/bot-commands.md) — full command list for ApprovalBot
 - [Troubleshooting](docs/troubleshooting.md) — common issues and fixes
 - [Architecture](docs/architecture.md) — system diagrams and request flow

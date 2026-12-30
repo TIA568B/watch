@@ -1,35 +1,23 @@
-"""Minimal localization helpers for BrainRotGuard."""
+"""Text and time formatting helpers. The app is English only."""
 
 from __future__ import annotations
 
 from datetime import datetime
 
 from i18n.locales.en import TRANSLATIONS as EN_TRANSLATIONS
-from i18n.locales.nb import MONTHS_SHORT as NB_MONTHS_SHORT
-from i18n.locales.nb import TRANSLATIONS as NB_TRANSLATIONS
 
 DEFAULT_LOCALE = "en"
-SUPPORTED_LOCALES = {"en", "nb"}
+SUPPORTED_LOCALES = {"en"}
 DEFAULT_TIME_FORMAT = "locale"
 SUPPORTED_TIME_FORMATS = {"locale", "12h", "24h"}
 
 _TRANSLATIONS: dict[str, dict[str, str]] = {
     "en": EN_TRANSLATIONS,
-    "nb": NB_TRANSLATIONS,
 }
 
 
 def normalize_locale(locale: str | None) -> str:
-    """Normalize user/config locale to a supported code."""
-    if not locale:
-        return DEFAULT_LOCALE
-    value = locale.strip().lower().replace("_", "-")
-    if value in ("no", "nn", "nb-no", "no-no"):
-        return "nb"
-    if value.startswith("nb"):
-        return "nb"
-    if value.startswith("en"):
-        return "en"
+    """Always English. A `locale` in an older config.yaml is accepted and has no effect."""
     return DEFAULT_LOCALE
 
 
@@ -100,13 +88,8 @@ def day_label(day: str, locale: str | None, short: bool = False) -> str:
 
 
 def _uses_24h(locale: str | None, time_format: str | None) -> bool:
-    """Decide whether to render times in 24-hour format."""
-    normalized_format = normalize_time_format(time_format)
-    if normalized_format == "24h":
-        return True
-    if normalized_format == "12h":
-        return False
-    return normalize_locale(locale) == "nb"
+    """24-hour times unless the config asks for 12h."""
+    return normalize_time_format(time_format) != "12h"
 
 
 def format_time(hhmm: str | None, locale: str | None, time_format: str | None = None) -> str | None:
@@ -147,8 +130,6 @@ def format_time_compact(hhmm: str | None, locale: str | None, time_format: str |
 def format_month_day(date_str: str, locale: str | None) -> str:
     """Format YYYY-MM-DD as a short month/day label."""
     dt = datetime.strptime(date_str, "%Y-%m-%d")
-    if normalize_locale(locale) == "nb":
-        return f"{NB_MONTHS_SHORT[dt.month - 1]} {dt.day:02d}"
     return dt.strftime("%b %d")
 
 

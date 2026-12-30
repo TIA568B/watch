@@ -1,9 +1,9 @@
-"""Tests for bot localization and onboarding flows."""
+"""Tests for bot wording and onboarding flows."""
 
 import asyncio
 
 from bot.core import BrainRotGuardBot
-from config import AppConfig, Config
+from config import Config
 from data.video_store import VideoStore
 
 
@@ -59,42 +59,42 @@ class _FailingMarkdownBot:
             raise RuntimeError("markdown failed")
 
 
-def _make_bot(tmp_path, locale: str = "nb") -> tuple[BrainRotGuardBot, VideoStore]:
+def _make_bot(tmp_path) -> tuple[BrainRotGuardBot, VideoStore]:
     store = VideoStore(str(tmp_path / "videos.db"))
     store.create_profile("default", "Default")
     bot = BrainRotGuardBot(
         admin_chat_id="-100123456",
         video_store=store,
-        config=Config(app=AppConfig(locale=locale)),
+        config=Config(),
     )
     return bot, store
 
 
-def test_setup_hub_uses_configured_locale(tmp_path):
+def test_setup_hub_text(tmp_path):
     bot, store = _make_bot(tmp_path)
     try:
         text, _ = bot._build_setup_hub(1)
         assert "Watch v" in text
-        assert "Barn" in text
-        assert "Tidsgrenser" in text
-        assert "Kanaler" in text
+        assert "Children" in text
+        assert "Time Limits" in text
+        assert "Channels" in text
     finally:
         store.close()
 
 
-def test_time_setup_mode_uses_configured_locale(tmp_path):
+def test_time_setup_mode_text(tmp_path):
     bot, store = _make_bot(tmp_path)
     try:
         text, keyboard = bot._render_setup_mode()
-        assert "Oppsett av tidsgrenser" in text
-        assert "Hvordan vil du styre skjermtid?" in text
-        assert keyboard.inline_keyboard[0][0].text == "Enkel grense"
-        assert keyboard.inline_keyboard[0][1].text == "Kategorigrenser"
+        assert "Time Limit Setup" in text
+        assert "How would you like to manage screen time?" in text
+        assert keyboard.inline_keyboard[0][0].text == "Simple Limit"
+        assert keyboard.inline_keyboard[0][1].text == "Category Limits"
     finally:
         store.close()
 
 
-def test_time_status_uses_configured_locale(tmp_path):
+def test_time_status_text(tmp_path):
     bot, store = _make_bot(tmp_path)
     try:
         store.set_setting("daily_limit_minutes", "120")
@@ -104,12 +104,12 @@ def test_time_status_uses_configured_locale(tmp_path):
 
         assert update.message.replies
         text, _ = update.message.replies[0]
-        assert "I dag" in text
-        assert "ÅPEN" in text
-        assert "Grense: 120 min" in text
-        assert "Uke" in text
-        assert "Alle dager: samme tidsplan" in text
-        assert "Man åpen" in text
+        assert "Today" in text
+        assert "OPEN" in text
+        assert "Limit: 120 min" in text
+        assert "Week" in text
+        assert "All days: same schedule" in text
+        assert "Mon open" in text
     finally:
         store.close()
 
@@ -183,7 +183,7 @@ def test_switch_confirm_keep_clears_inline_buttons(tmp_path):
 
         assert query.cleared is True
         assert query.edits
-        assert "Beholder gjeldende innstillinger" in query.edits[0]["text"]
+        assert "Keeping current settings" in query.edits[0]["text"]
         assert query.edits[0]["reply_markup"] is None
     finally:
         store.close()

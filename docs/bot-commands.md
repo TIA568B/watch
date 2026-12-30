@@ -141,7 +141,7 @@ Home Assistant can do the same from a dashboard: its timer, close-the-app and bo
 
 ## Bedtime mode
 
-Admins only. From bedtime until the morning, the toddler view shows only approved videos with a sleepy word in the title (bed, bedtime, sleep, lullaby, goodnight, vuggevise, god natt and so on). Morning start is the day's `/time start`, or 06:00. The search page shows the chosen tile's videos that also have one of those words. If no video fits, the sleeping face shows.
+Admins only. From bedtime until the morning, the toddler view shows only approved videos with a sleepy word in the title (bed, bedtime, sleep, lullaby, goodnight and so on). Morning start is the day's `/time start`, or 06:00. The search page shows the chosen tile's videos that also have one of those words. If no video fits, the sleeping face shows.
 
 | Command | What It Does |
 |---------|-------------|

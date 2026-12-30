@@ -141,7 +141,7 @@ class TestLoadConfig:
         assert cfg.app.locale == "en"
         assert cfg.web.pin == "4321"
 
-    def test_normalizes_locale(self, tmp_path):
+    def test_old_locale_setting_is_accepted_and_ignored(self, tmp_path):
         cfg_file = tmp_path / "locale.yaml"
         cfg_file.write_text("""\
 app:
@@ -157,7 +157,7 @@ watch_limits:
   daily_limit_minutes: 60
 """)
         cfg = load_config(str(cfg_file))
-        assert cfg.app.locale == "nb"
+        assert cfg.app.locale == "en"
 
     def test_normalizes_time_format(self, tmp_path):
         cfg_file = tmp_path / "time_format.yaml"

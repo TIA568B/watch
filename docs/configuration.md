@@ -13,8 +13,7 @@ The production setup keeps its settings, Signal included, in `prod/.env` and has
 **`config.yaml`** — app behavior (references `.env` variables via `${VAR}` syntax):
 ```yaml
 app:
-  locale: en             # UI/bot language: en or nb
-  time_format: locale    # locale default, or force 12h / 24h time display
+  time_format: 24h       # 24h or 12h
   log_level: info        # debug, info, warning, or error
 
 web:
@@ -41,35 +40,15 @@ watch_limits:
 
 ### Which settings win
 
-- **With a `config.yaml`**, the settings it covers (`app`, `web`, `youtube`, `database`, `watch_limits`) come from that file, or from the built-in default when a line is missing. Their variables, such as `BRG_TIMEZONE`, `BRG_LOCALE` or `BRG_DAILY_LIMIT_MINUTES`, are ignored. To use one anyway, write `${VAR}` in the file, as the example does with `pin: ${BRG_PIN}`.
+- **With a `config.yaml`**, the settings it covers (`app`, `web`, `youtube`, `database`, `watch_limits`) come from that file, or from the built-in default when a line is missing. Their variables, such as `BRG_TIMEZONE`, `BRG_TIME_FORMAT` or `BRG_DAILY_LIMIT_MINUTES`, are ignored. To use one anyway, write `${VAR}` in the file, as the example does with `pin: ${BRG_PIN}`.
 - **Without a `config.yaml`**, everything comes from the variables below.
 - **Read either way**: `BRG_BASE_URL` and `BRG_EMBED_HOST` (when the file doesn't set them), `BRG_NOTIFY_BACKEND`, `BRG_SIGNAL_*`, `BRG_HTTPS_ONLY`, `BRG_FORWARDED_ALLOW_IPS`, `BRG_TODDLER_PROFILES`, `BRG_GATE_LEVEL`, `BRG_HA_TOKEN_FILE`, `BRG_HA_TOKEN` and `BRG_UPDATE_DIR`.
 
 With Docker, a variable in `.env` reaches the app only if the Compose file passes it on. `docker-compose.yml` passes `BRG_PIN`, `BRG_BASE_URL`, `BRG_HTTPS_ONLY`, `BRG_GATE_LEVEL` and `BRG_TODDLER_PROFILES`. `docker-compose.example.yml` passes `BRG_PIN` only. Add others under `environment:`. `prod/docker-compose.prod.yml` passes everything in `prod/.env`.
 
-### Language and Time Format
+### Time Format
 
-Language and time display are configured under the `app:` section:
-
-- `locale` sets the language used by both the web UI and the Signal bot
-- `time_format` controls how times are rendered in schedules, status messages, and other time-related labels
-
-Supported canonical locales:
-
-- `en` — English
-- `nb` — Norwegian Bokmal
-
-`locale` is normalized on load, so common variants such as `en-US`, `en_GB`, `nb-NO`, and `no` resolve to the supported internal locale automatically.
-
-Supported time format values:
-
-- `locale` — use the locale default
-- `12h` — force 12-hour time
-- `24h` — force 24-hour time
-
-When `time_format` is set to `locale`, English defaults to 12-hour time and Norwegian defaults to 24-hour time.
-
-For contributors adding another language, see the locale guide in [`i18n/locales/README.md`](../i18n/locales/README.md).
+`time_format` in the `app:` section sets how times are shown in schedules, status messages and other labels: `24h` (the default) or `12h`.
 
 ### Player Embed Origin
 
@@ -114,8 +93,7 @@ See [which settings win](#which-settings-win) for when each one is used.
 | `BRG_WEB_PORT` | Web server port | `8080` |
 | `BRG_PIN` | Web UI access PIN (empty = no auth) | — |
 | `BRG_POLL_INTERVAL` | Pending page poll interval (ms) | `3000` |
-| `BRG_LOCALE` | UI/bot language (`en` or `nb`) | `en` |
-| `BRG_TIME_FORMAT` | Time display format (`locale`, `12h`, `24h`) | `locale` |
+| `BRG_TIME_FORMAT` | Time display: `24h` or `12h` | `24h` |
 | `BRG_YOUTUBE_MAX_RESULTS` | Max search results | `50` |
 | `BRG_BASE_URL` | LAN URL for links in chat messages (e.g. `http://192.168.1.100:8080`) | — |
 | `BRG_EMBED_HOST` | Player iframe origin (`https://www.youtube-nocookie.com` or `https://www.youtube.com`) — see [Player Embed Origin](#player-embed-origin) | `https://www.youtube-nocookie.com` |
@@ -141,6 +119,5 @@ See [which settings win](#which-settings-win) for when each one is used.
 
 The toddler view's Search screen shows one emoji tile per term. To add one:
 
-1. Add a `SearchTerm(...)` line to `SEARCH_TERMS` in `web/search_terms.py`: an id (lower case, `[a-z0-9-]+`), an emoji, a label and the matching words (English and Norwegian). A video matches when its title or channel name holds one of the words as a whole word (a trailing `s` or `es` is allowed).
-2. Add the Norwegian label to `i18n/locales/nb.py`.
-3. Run `pytest tests/test_toddler.py`. One test lists every term in order and counts them, so add yours there too. A tile shows only when some video it matches may play now. The screen shows 12 tiles at a time, in a new order on every load, and scrolls by row for more.
+1. Add a `SearchTerm(...)` line to `SEARCH_TERMS` in `web/search_terms.py`: an id (lower case, `[a-z0-9-]+`), an emoji, a label and the matching words. A video matches when its title or channel name holds one of the words as a whole word (a trailing `s` or `es` is allowed).
+2. Run `pytest tests/test_toddler.py`. One test lists every term in order and counts them, so add yours there too. A tile shows only when some video it matches may play now. The screen shows 12 tiles at a time, in a new order on every load, and scrolls by row for more.

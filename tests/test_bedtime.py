@@ -16,7 +16,7 @@ from web.cache import invalidate_catalog_cache
 
 @pytest.mark.parametrize("title", [
     "Bedtime Stories", "Get ready for BED", "Wind down for Sleep", "Sleepy time song", "Bed  time routine",
-    "Lullabies for babies", "Good night moon", "Vuggevise for de minste", "God natt, bjørn", "Sleeping beauty",
+    "Lullabies for babies", "Good night moon", "Sleeping beauty",
 ])
 def test_matches(title):
     assert is_bedtime_video({"title": title})

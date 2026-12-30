@@ -106,17 +106,7 @@ class TestIsWithinSchedule:
 
         allowed, unlock = is_within_schedule("08:00", "")
         assert allowed is False
-        assert "8 AM" in unlock
-
-    def test_only_start_set_before_start_nb_locale(self, monkeypatch):
-        import utils
-        def mock_now(tz=None):
-            return datetime(2025, 1, 15, 7, 0, tzinfo=timezone.utc)
-        monkeypatch.setattr(utils, "datetime", type("MockDT", (datetime,), {"now": staticmethod(mock_now)}))
-
-        allowed, unlock = is_within_schedule("08:00", "", locale="nb")
-        assert allowed is False
-        assert unlock == "kl. 08:00"
+        assert "08:00" in unlock
 
     def test_only_start_set_before_start_forced_24h(self, monkeypatch):
         import utils
@@ -179,7 +169,7 @@ class TestIsWithinSchedule:
 
         allowed, unlock = is_within_schedule("08:00", "20:00")
         assert allowed is False
-        assert "8 AM" in unlock
+        assert "08:00" in unlock
 
     def test_overnight_range_inside(self, monkeypatch):
         """Within overnight [22:00, 06:00) at 23:00 → allowed."""

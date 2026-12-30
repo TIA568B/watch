@@ -2,10 +2,12 @@
 ## Unreleased
 
 **Removed**
+- Norwegian: the translation, the Norwegian words in toddler search and bedtime mode, and the `locale` setting. Watch is English only. An existing `locale` line in `config.yaml` is ignored.
 - The automatic "new version" message. It followed releases of the original project, not this one. `/update` is unchanged.
 - The Unraid template (`unraid-template.xml`) and the Unraid install guide. Watch is not run on Unraid.
 
 **Changed**
+- Times are shown in 24-hour format by default. Set `time_format: 12h` for AM/PM.
 - Docs: setup steps corrected (localhost-only port, plain-HTTP login, time zone in `config.yaml`, first production start) and new screenshots, including the toddler view.
 - Toddler player: the end of a video is no longer missed on iPad, so replay and Up next show again.
 - Toddler search: a tile with nothing it may play now is left out.

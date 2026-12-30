@@ -1,6 +1,5 @@
 app:
-  locale: en  # supported: en, nb
-  time_format: locale  # locale, 12h, or 24h
+  time_format: 24h  # 24h or 12h
   log_level: info  # debug, info, warning, error
 
 web:

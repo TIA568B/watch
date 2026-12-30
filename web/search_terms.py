@@ -9,38 +9,38 @@ class SearchTerm:
     id: str                   # url-safe key, lower case: "dog"
     emoji: str                # "🐶"
     label: str                # i18n key shown under the emoji: "Dog"
-    words: tuple[str, ...]    # matching words, English and Norwegian
+    words: tuple[str, ...]    # matching words
     image: str = ""           # optional picture under /static/search/, shown instead of the emoji
 
 
 SEARCH_TERMS: tuple[SearchTerm, ...] = (
-    SearchTerm("dog", "🐶", "Dog", ("dog", "puppy", "hund", "valp")),
-    SearchTerm("baby", "👶", "Baby", ("baby", "babies", "bebis")),
-    SearchTerm("cat", "🐱", "Cat", ("cat", "kitten", "katt", "kattunge")),
-    SearchTerm("bus", "🚌", "Bus", ("bus", "buss")),
-    SearchTerm("car", "🚗", "Car", ("car", "bil")),
-    SearchTerm("nature", "🌳", "Nature", ("nature", "forest", "animals", "natur", "skog")),
-    SearchTerm("nursery", "🧸", "Nursery", ("nursery", "lullaby", "barnehage", "vuggevise")),
-    SearchTerm("school", "🏫", "School", ("school", "skole")),
-    SearchTerm("park", "🛝", "Park", ("park", "playground", "lekeplass")),
-    SearchTerm("pig", "🐷", "Pig", ("pig", "piglet", "peppa", "gris", "grisen")),
-    SearchTerm("bed", "🛏️", "Bed", ("bed", "bedtime", "seng", "leggetid")),
-    SearchTerm("doctor", "🩺", "Doctor", ("doctor", "doctors", "nurse", "hospital", "lege", "sykehus")),
-    SearchTerm("monkey", "🐵", "Monkey", ("monkey", "ape", "chimp", "apekatt")),
-    SearchTerm("dentist", "🦷", "Dentist", ("dentist", "teeth", "toothbrush", "tannlege", "tenner")),
-    SearchTerm("potty", "🚽", "Potty", ("potty", "toilet", "potte", "dotrening")),
-    SearchTerm("swimming", "🏊", "Swimming", ("swimming", "swim", "pool", "svømming", "svømme", "basseng")),
-    SearchTerm("splash", "💦", "Splash", ("splash", "puddle", "puddles", "plask", "sølepytt")),
-    SearchTerm("vegan", "🥦", "Vegan", ("vegan", "plant-based", "veggie", "veggies", "vegansk")),
-    SearchTerm("sandpit", "🪣", "Sandpit", ("sandpit", "sandbox", "sand pit", "sandkasse"),
+    SearchTerm("dog", "🐶", "Dog", ("dog", "puppy")),
+    SearchTerm("baby", "👶", "Baby", ("baby", "babies")),
+    SearchTerm("cat", "🐱", "Cat", ("cat", "kitten")),
+    SearchTerm("bus", "🚌", "Bus", ("bus",)),
+    SearchTerm("car", "🚗", "Car", ("car",)),
+    SearchTerm("nature", "🌳", "Nature", ("nature", "forest", "animals")),
+    SearchTerm("nursery", "🧸", "Nursery", ("nursery", "lullaby")),
+    SearchTerm("school", "🏫", "School", ("school",)),
+    SearchTerm("park", "🛝", "Park", ("park", "playground")),
+    SearchTerm("pig", "🐷", "Pig", ("pig", "piglet", "peppa")),
+    SearchTerm("bed", "🛏️", "Bed", ("bed", "bedtime")),
+    SearchTerm("doctor", "🩺", "Doctor", ("doctor", "doctors", "nurse", "hospital")),
+    SearchTerm("monkey", "🐵", "Monkey", ("monkey", "ape", "chimp")),
+    SearchTerm("dentist", "🦷", "Dentist", ("dentist", "teeth", "toothbrush")),
+    SearchTerm("potty", "🚽", "Potty", ("potty", "toilet")),
+    SearchTerm("swimming", "🏊", "Swimming", ("swimming", "swim", "pool")),
+    SearchTerm("splash", "💦", "Splash", ("splash", "puddle", "puddles")),
+    SearchTerm("vegan", "🥦", "Vegan", ("vegan", "plant-based", "veggie", "veggies")),
+    SearchTerm("sandpit", "🪣", "Sandpit", ("sandpit", "sandbox", "sand pit"),
                image="/static/search/sandpit.png"),
-    SearchTerm("beach", "🏖️", "Beach", ("beach", "seaside", "strand", "stranden")),
-    SearchTerm("bath", "🛁", "Bath", ("bath", "bathtime", "bath time", "bad", "badetid")),
-    SearchTerm("horse", "🐴", "Horse", ("horse", "pony", "ponies", "hest", "hester", "ponni")),
+    SearchTerm("beach", "🏖️", "Beach", ("beach", "seaside")),
+    SearchTerm("bath", "🛁", "Bath", ("bath", "bathtime", "bath time")),
+    SearchTerm("horse", "🐴", "Horse", ("horse", "pony", "ponies")),
     # There is no sea horse emoji: the tile shows a picture, with a fish as the fallback.
-    SearchTerm("seahorse", "🐠", "Sea horse", ("seahorse", "sea horse", "sjøhest", "sjøhester"),
+    SearchTerm("seahorse", "🐠", "Sea horse", ("seahorse", "sea horse"),
                image="/static/search/seahorse.png"),
-    SearchTerm("recycling", "♻️", "Recycling", ("recycling", "recycle", "recycled", "gjenvinning", "resirkulering")),
+    SearchTerm("recycling", "♻️", "Recycling", ("recycling", "recycle", "recycled")),
 )
 
 _ID_RE = re.compile(r"[a-z0-9-]+")

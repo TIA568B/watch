@@ -7,7 +7,7 @@ class TestAppName:
     def test_is_watch_in_english(self):
         assert app_name("en") == "Watch"
 
-    def test_brand_is_not_translated_in_norwegian(self):
+    def test_any_other_locale_is_english(self):
         assert app_name("nb") == "Watch"
 
 
@@ -22,22 +22,20 @@ class TestNormalizeTimeFormat:
 
 
 class TestFormatTime:
-    def test_en_locale_defaults_to_12h(self):
-        assert format_time("20:00", "en") == "8 PM"
-
-    def test_nb_locale_defaults_to_24h(self):
-        assert format_time("20:00", "nb") == "20:00"
+    def test_defaults_to_24h(self):
+        assert format_time("20:00", "en") == "20:00"
+        assert format_time("20:00", "en", time_format="locale") == "20:00"
 
     def test_forced_24h_overrides_locale(self):
         assert format_time("20:00", "en", time_format="24h") == "20:00"
 
-    def test_forced_12h_overrides_locale(self):
-        assert format_time("20:00", "nb", time_format="12h") == "8 PM"
+    def test_forced_12h(self):
+        assert format_time("20:00", "en", time_format="12h") == "8 PM"
 
 
 class TestFormatTimeCompact:
     def test_compact_12h(self):
-        assert format_time_compact("20:00", "en") == "8p"
+        assert format_time_compact("20:00", "en", time_format="12h") == "8p"
 
     def test_compact_24h(self):
         assert format_time_compact("20:00", "en", time_format="24h") == "20"
