@@ -5,6 +5,7 @@
 - The Unraid template (`unraid-template.xml`) and the Unraid install guide. Watch is not run on Unraid.
 
 **Changed**
+- The `/channel starter` list is now the 20 channels in use, replacing the original 15.
 - Toddler view: the search tiles and the channel list come in a new order on every load. Each channel tile shows the channel name.
 - Toddler view: every Home button now goes to the main screen and loads a new set of videos. The one in the player used to step back to the channel or search the video was opened from.
 - Home Assistant integration renamed to Watch (0.2.0). The integration domain is now `watch` (was `kidsafe`), the folder is `custom_components/watch`, services are `watch.*`, and the card is `custom:watch-card` (`watch-card.js`). Nobody had installed it yet, so there is no migration. README and `docs/home-assistant.md` carry the Add to Home Assistant (HACS) and config-flow buttons.

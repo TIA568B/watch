@@ -1,75 +1,100 @@
 channels:
-  - handle: "@SciShow"
-    name: "SciShow"
-    category: edu
-    description: "Science explainers for all ages"
-
-  - handle: "@kurzgesagt"
-    name: "Kurzgesagt – In a Nutshell"
-    category: edu
-    description: "Animated science and philosophy"
-
-  - handle: "@crashcourse"
-    name: "CrashCourse"
-    category: edu
-    description: "Bite-sized courses on science, history, and more"
-
-  - handle: "@smartereveryday"
-    name: "SmarterEveryDay"
-    category: edu
-    description: "Deep dives into how things work"
-
-  - handle: "@TedEd"
-    name: "TED-Ed"
-    category: edu
-    description: "Animated educational lessons"
-
-  - handle: "@NatGeo"
-    name: "National Geographic"
-    category: edu
-    description: "Nature, wildlife, and exploration"
-
-  - handle: "@numberphile"
-    name: "Numberphile"
-    category: edu
-    description: "Videos about numbers and mathematics"
-
-  - handle: "@MinutePhysics"
-    name: "minutephysics"
-    category: edu
-    description: "Short physics explainers with hand-drawn animation"
-
-  - handle: "@DrBecky"
-    name: "Dr. Becky"
-    category: edu
-    description: "Astrophysics and space discoveries"
-
-  - handle: "@besmart"
-    name: "Be Smart"
-    category: edu
-    description: "Science, nature, and curiosity"
-
-  - handle: "@BraveWilderness"
-    name: "Brave Wilderness"
+  - handle: "@BenAndHollysLittleKingdom"
+    name: "Ben and Holly's Little Kingdom"
     category: fun
-    description: "Wildlife encounters and animal close-ups"
+    description: "Fairy and elf adventures"
 
-  - handle: "@okgo"
-    name: "OK Go"
+  - handle: "@BingBunny"
+    name: "Bing - Official Channel"
     category: fun
-    description: "Creative music videos with elaborate stunts"
+    description: "Everyday moments with a small bunny"
 
-  - handle: "@CorridorCrew"
-    name: "Corridor Crew"
+  - handle: "@BlueyOfficialChannel"
+    name: "Bluey - Official Channel"
     category: fun
-    description: "VFX breakdowns and filmmaking"
+    description: "A puppy and her family at play"
 
-  - handle: "@MythicalKitchen"
-    name: "Mythical Kitchen"
+  - handle: "@cbeebies"
+    name: "CBeebies"
     category: fun
-    description: "Creative cooking and food experiments"
+    description: "BBC shows for young children"
 
-  - handle: "@LEGO"
-    name: "LEGO"
+  - handle: "@ChipAndPotato"
+    name: "Chip and Potato - WildBrain"
     category: fun
-    description: "Official LEGO builds, stories, and stop-motion"
+    description: "A pug and her mouse friend"
+
+  - handle: "@CliffordtheBigRedDogClassic"
+    name: "Clifford the Big Red Dog • Classic - Scholastic"
+    category: fun
+    description: "Classic stories of a big red dog"
+
+  - handle: "@CuriousGeorge"
+    name: "Curious George Official"
+    category: fun
+    description: "A curious monkey and his friends"
+
+  - handle: "@DanielTigersNeighbourhood"
+    name: "Daniel Tiger's Neighbourhood - Scholastic"
+    category: fun
+    description: "Gentle lessons about feelings and friends"
+
+  - handle: "@disneyjr"
+    name: "Disney Jr."
+    category: fun
+    description: "Disney shows for preschoolers"
+
+  - handle: "@TheDodoKids"
+    name: "Dodo Kids"
+    category: fun
+    description: "Animal stories for kids"
+
+  - handle: "@GeckosGarage"
+    name: "Gecko's Garage - Trucks For Children"
+    category: fun
+    description: "Trucks and vehicles for children"
+
+  - handle: "@msrachel"
+    name: "Ms Rachel - Toddler Learning Videos"
+    category: fun
+    description: "Songs and learning for toddlers"
+
+  - handle: "@natgeokids"
+    name: "Nat Geo Kids"
+    category: edu
+    description: "Animals and the world for kids"
+
+  - handle: "@Peekaboo_Kidz"
+    name: "Peekaboo Kidz"
+    category: edu
+    description: "Science and learning for kids"
+
+  - handle: "@PeppaPigOfficial"
+    name: "Peppa Pig - Official Channel"
+    category: fun
+    description: "Peppa and her family"
+
+  - handle: "@SimonsCat"
+    name: "Simon's Cat"
+    category: fun
+    description: "Short cartoons about a mischievous cat"
+
+  - handle: "@teletubbies"
+    name: "Teletubbies - WildBrain"
+    category: fun
+    description: "The four Teletubbies at play"
+
+  - handle: "@TheMagicSchoolBusOfficial"
+    name: "The Magic School Bus"
+    category: fun
+    description: "Science trips on a magic bus"
+
+  - handle: "@thomasandfriends"
+    name: "Thomas & Friends"
+    category: fun
+    description: "Thomas the tank engine and his friends"
+
+  - handle: "@WoollyandTigOfficial"
+    name: "Woolly and Tig Official Channel"
+    category: fun
+    description: "A toy sheep and her friend Tig"
