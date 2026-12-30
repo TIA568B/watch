@@ -419,6 +419,8 @@ class BrainRotGuardBot(SetupMixin, ApprovalMixin, ChannelMixin, TimeLimitMixin, 
         CallbackRoute("setup_simple",       "_cb_setup_simple",       min_parts=2, answer=""),
         CallbackRoute("setup_edu",          "_cb_setup_edu",          min_parts=2, answer=""),
         CallbackRoute("setup_fun",          "_cb_setup_fun",          min_parts=2, answer=""),
+        CallbackRoute("eat",                "_cb_eat",                min_parts=2, answer="",
+                       constraints={1: frozenset({"yes", "no"})}),
         CallbackRoute("switch_confirm",     "_cb_switch_confirm",     min_parts=2, answer="", rejoin_from=1),
     ]
 
