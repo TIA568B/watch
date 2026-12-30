@@ -17,6 +17,7 @@
     var seek = document.getElementById('tp-seek');
     var scrub = document.getElementById('tp-scrub');
     var next = document.getElementById('tp-next');
+    var upnext = document.getElementById('tp-upnext');
     var sound = document.getElementById('tp-sound');
     var home = document.getElementById('tp-home');
 
@@ -145,26 +146,30 @@
     });
 
     // --- suggestions shown when paused or finished ---
+    function thumbCard(s, i, extra) {
+        var a = document.createElement('a');
+        a.className = 'tcard c' + (i % 4) + (extra || '');
+        a.href = '/watch/' + s.video_id;
+        a.setAttribute('data-vid', s.video_id);
+        a.setAttribute('aria-label', s.title || '');
+        if (/^https:\/\//.test(s.thumbnail_url || '')) {
+            var img = document.createElement('img');
+            img.className = 'tthumb';
+            img.alt = '';
+            img.draggable = false;
+            img.src = s.thumbnail_url;
+            a.appendChild(img);
+        }
+        return a;
+    }
+
+    // Up next: one big card top right. The four suggestions sit along the bottom. Nothing starts by itself.
     function renderSuggestions(list, upNext) {
         while (next.firstChild) next.removeChild(next.firstChild);
-        // Up next is one big card first. It never starts by itself: a tap plays it.
-        var items = upNext ? [upNext].concat((list || []).slice(0, 2)) : (list || []);
-        items.forEach(function (s, i) {
-            var a = document.createElement('a');
-            a.className = 'tcard c' + (i % 4) + (upNext && i === 0 ? ' tupnext' : '');
-            a.href = '/watch/' + s.video_id;
-            a.setAttribute('data-vid', s.video_id);
-            a.setAttribute('aria-label', s.title || '');
-            if (/^https:\/\//.test(s.thumbnail_url || '')) {
-                var img = document.createElement('img');
-                img.className = 'tthumb';
-                img.alt = '';
-                img.draggable = false;
-                img.src = s.thumbnail_url;
-                a.appendChild(img);
-            }
-            next.appendChild(a);
-        });
+        while (upnext.firstChild) upnext.removeChild(upnext.firstChild);
+        if (upNext) upnext.appendChild(thumbCard(upNext, 1));
+        root.classList.toggle('tp-has-upnext', !!upNext);
+        (list || []).forEach(function (s, i) { next.appendChild(thumbCard(s, i)); });
     }
 
     // --- the player itself ---
