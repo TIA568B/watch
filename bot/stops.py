@@ -69,39 +69,46 @@ class StopsMixin:
         await reply(f"The app is closed for every child for {ps.format_duration(seconds)}, until {ps.clock(until, tz)}. "
                     "Anything playing stops within a few seconds.\nOpen it again: /kill off")
 
-    EAT_QUESTION = "Are they eating again?"
+    def _break_poll(self, name: str) -> Keyboard:
+        """Yes ends the break; No asks again."""
+        return Keyboard([[Button("Yes", callback_data=f"break:{name}:yes"),
+                          Button("No", callback_data=f"break:{name}:no")]],
+                        question=ps.BREAKS[name][2])
 
-    def _eat_poll(self) -> Keyboard:
-        """Yes ends meal time; No asks again."""
-        return Keyboard([[Button("Yes", callback_data="eat:yes"), Button("No", callback_data="eat:no")]],
-                        question=self.EAT_QUESTION)
-
-    async def _cmd_eat(self, update: Update, context: Context) -> None:
-        """/eat pauses every toddler player with EAT! on screen and asks when they are eating again.
-        Yes, or /eat again, ends it."""
+    async def _toggle_break(self, update: Update, name: str) -> None:
+        """/eat or /dress: start that break and ask when it is done, or end it when it is already on."""
         if not await self._require_admin(update):
             return
         reply = update.effective_message.reply_text
         store = self.video_store
-        if ps.eat_on(store):
-            ps.set_eat(store, False)
-            await reply("Meal time is over. Videos can play again.")
+        word, _emoji, question, label = ps.BREAKS[name]
+        if ps.current_break(store) == name:
+            ps.set_break(store, "")
+            await reply(f"{label} is over. Videos can play again.")
             return
-        ps.set_eat(store, True)
-        await reply("Meal time. Videos pause and show EAT! within a few seconds.\n" + self.EAT_QUESTION,
-                    reply_markup=self._eat_poll())
+        ps.set_break(store, name)
+        await reply(f"{label}. Videos pause and show {word} within a few seconds.\n{question}",
+                    reply_markup=self._break_poll(name))
 
-    async def _cb_eat(self, query, choice: str) -> None:
-        """A vote on the meal-time poll."""
+    async def _cmd_eat(self, update: Update, context: Context) -> None:
+        await self._toggle_break(update, "eat")
+
+    async def _cmd_dress(self, update: Update, context: Context) -> None:
+        await self._toggle_break(update, "dress")
+
+    async def _cb_break(self, query, name: str, choice: str) -> None:
+        """A vote on a break poll."""
         store = self.video_store
-        if not ps.eat_on(store):
-            await query.edit_message_text("Meal time is already over.")
+        label = ps.BREAKS[name][3]
+        if ps.current_break(store) != name:
+            await query.edit_message_text(f"{label} is already over.")
             return
         if choice == "yes":
-            ps.set_eat(store, False)
-            await query.edit_message_text("Meal time is over. Videos can play again.")
+            ps.set_break(store, "")
+            await query.edit_message_text(f"{label} is over. Videos can play again.")
         else:
-            await query.edit_message_text("Still meal time.\n" + self.EAT_QUESTION, reply_markup=self._eat_poll())
+            await query.edit_message_text(f"Still {label.lower()}.\n{ps.BREAKS[name][2]}",
+                                          reply_markup=self._break_poll(name))
 
     async def _cmd_bedtime(self, update: Update, context: Context) -> None:
         if not await self._require_admin(update):

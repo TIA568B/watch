@@ -238,7 +238,7 @@ class BrainRotGuardBot(SetupMixin, ApprovalMixin, ChannelMixin, TimeLimitMixin, 
         "shorts": "_cmd_shorts", "searchmode": "_cmd_searchmode", "autoload": "_cmd_autoload",
         "child": "_cmd_child", "setup": "_cmd_setup", "update": "_cmd_update",
         "timer": "_cmd_timer", "kill": "_cmd_kill", "bedtime": "_cmd_bedtime", "top": "_cmd_top",
-        "phaseout": "_cmd_phaseout", "eat": "_cmd_eat",
+        "phaseout": "_cmd_phaseout", "eat": "_cmd_eat", "dress": "_cmd_dress",
     }
 
     async def start(self) -> None:
@@ -419,8 +419,8 @@ class BrainRotGuardBot(SetupMixin, ApprovalMixin, ChannelMixin, TimeLimitMixin, 
         CallbackRoute("setup_simple",       "_cb_setup_simple",       min_parts=2, answer=""),
         CallbackRoute("setup_edu",          "_cb_setup_edu",          min_parts=2, answer=""),
         CallbackRoute("setup_fun",          "_cb_setup_fun",          min_parts=2, answer=""),
-        CallbackRoute("eat",                "_cb_eat",                min_parts=2, answer="",
-                       constraints={1: frozenset({"yes", "no"})}),
+        CallbackRoute("break",              "_cb_break",              min_parts=3, answer="",
+                       constraints={1: frozenset({"eat", "dress"}), 2: frozenset({"yes", "no"})}),
         CallbackRoute("switch_confirm",     "_cb_switch_confirm",     min_parts=2, answer="", rejoin_from=1),
     ]
 

@@ -10,7 +10,7 @@
     var root = document.getElementById('tplayer');
     if (!cfgEl || !root) return;
     var cfg = JSON.parse(cfgEl.textContent);
-    var eating = !!cfg.eat;   // meal time (/eat); see checkEat
+    var onBreak = !!cfg.brk;   // a break (/eat, /dress); see checkBreak
 
     var tap = document.getElementById('tp-tap');
     var big = document.getElementById('tp-big');
@@ -216,7 +216,7 @@
     function onStateChange(e) {
         if (timesUpShown || state() === 'closed') return;
         if (e.data === YT.PlayerState.PLAYING) {
-            if (eating) { try { player.pauseVideo(); } catch (err) {} }
+            if (onBreak) { try { player.pauseVideo(); } catch (err) {} }
             started = true;
             root.classList.add('tp-started');
             setState('playing');
@@ -254,7 +254,7 @@
 
     // --- opening and closing ---
     function open(vid, push) {
-        if (timesUpShown || !vid || eating) return;
+        if (timesUpShown || !vid || onBreak) return;
         // Hand in the previous video's seconds before the server is told about the new one.
         var flushed = null;
         if (countingFor && playSeconds > 0) flushed = report(true, false);
@@ -302,7 +302,7 @@
     }
 
     function play() {
-        if (!player || timesUpShown || eating) return;
+        if (!player || timesUpShown || onBreak) return;
         if (state() === 'ended') { clearPosition(current); player.seekTo(0, true); }
         player.playVideo();
         unmute();
@@ -612,29 +612,36 @@
     }
     setInterval(checkBedtime, 20000);
 
-    // Meal time (/eat): pause and show EAT! until it ends, then carry on if it was playing.
-    var eatBox = document.getElementById('teat');
-    var resumeAfterEat = false;     // the video was playing when meal time began
-    function setEat(on) {
-        var was = eating;
-        if (on && !was) resumeAfterEat = state() === 'playing';
-        eating = on;
-        if (eatBox) eatBox.hidden = !on;
+    // A break (/eat, /dress): pause and show its screen until it ends, then carry on if it was playing.
+    var breakBox = document.getElementById('tbreak');
+    var resumeAfterBreak = false;     // the video was playing when the break began
+    function setBreak(b) {
+        var was = onBreak, on = !!b;
+        if (on && !was) resumeAfterBreak = state() === 'playing';
+        onBreak = on;
+        if (breakBox) {
+            breakBox.hidden = !on;
+            if (on && b.word) {       // the server names the screen; text only through textContent
+                breakBox.setAttribute('aria-label', b.word);
+                breakBox.querySelector('.tbreak-emoji').textContent = b.emoji || '';
+                breakBox.querySelector('.tbreak-word').textContent = b.word;
+            }
+        }
         if (on && state() === 'playing') { try { player.pauseVideo(); } catch (e) {} }
-        // Meal time is over: carry on where it stopped. The browser may start it without sound;
+        // The break is over: carry on where it stopped. The browser may start it without sound;
         // the sound button then shows, as at any start without a tap.
-        if (!on && was && resumeAfterEat && state() === 'paused') play();
-        if (!on) resumeAfterEat = false;
+        if (!on && was && resumeAfterBreak && state() === 'paused') play();
+        if (!on) resumeAfterBreak = false;
     }
-    function checkEat() {
+    function checkBreak() {
         if (document.visibilityState === 'hidden') return;
-        fetch('/toddler/eat', {headers: {Accept: 'application/json'}, cache: 'no-store'})
+        fetch('/toddler/break', {headers: {Accept: 'application/json'}, cache: 'no-store'})
             .then(function (r) { return r.json(); })
-            .then(function (d) { if (typeof d.eat === 'boolean') setEat(d.eat); })
+            .then(function (d) { if (d && 'break' in d) setBreak(d['break']); })
             .catch(function () {});
     }
-    setEat(eating);
-    setInterval(checkEat, 3000);
+    setBreak(cfg.brk || null);
+    setInterval(checkBreak, 3000);
     window.addEventListener('pageshow', function (e) { if (e.persisted) checkBedtime(); });
 
     window.addEventListener('popstate', function (e) {
@@ -669,7 +676,7 @@
                     position: Math.floor(now()), duration: Math.floor(duration())};
         },
         onCommand: function (c) {
-            if (c.id === 'eat') { setEat(true); return; }      // meal time: remember to carry on after
+            if (c.id === 'break') { if (!onBreak) checkBreak(); setBreak({}); return; }   // remember to carry on after
             if (c.type === 'pause') { try { player.pauseVideo(); } catch (e) {} }
             else if (c.type === 'play') play();
             else if (c.type === 'skip' && /^[A-Za-z0-9_-]{11}$/.test(c.video_id || '')) open(c.video_id, state() === 'closed');
