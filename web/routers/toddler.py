@@ -234,16 +234,19 @@ async def toddler_channel(request: Request, c: str = ""):
 
 @router.get("/toddler/search")
 async def toddler_search(request: Request):
-    """The emoji tiles for the toddler search screen. Reads nothing from the catalog and writes nothing."""
+    """The emoji tiles for the toddler search screen, in a new order each load. A tile shows only when
+    something it matches may play now (bedtime mode, budgets and phase-outs applied). Writes nothing."""
     profile = _profile(request)
     if not profile or not profile.get("toddler_mode"):
         return JSONResponse({"error": "not_found"}, status_code=404)
-    _, asleep = playable_videos(request.app.state, get_child_store(request))
+    videos, asleep = playable_videos(request.app.state, get_child_store(request))
     if asleep:
         return JSONResponse({"sleep": True})
+    live = [s for s in SEARCH_TERMS if any(matches(s, v) for v in videos)]   # no tile opens an empty screen
+    random.shuffle(live)
     locale = normalize_locale(getattr(request.app.state, "locale", "en"))
     return JSONResponse({"terms": [{"id": s.id, "emoji": s.emoji, "image": s.image, "label": t(locale, s.label)}
-                                   for s in random.sample(SEARCH_TERMS, len(SEARCH_TERMS))]})   # a new order on every load
+                                   for s in live]})
 
 
 @router.get("/toddler/search/videos")
