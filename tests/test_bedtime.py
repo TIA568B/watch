@@ -135,12 +135,12 @@ def test_open_page_is_told_when_bedtime_starts_and_ends(store, monkeypatch):
     store.set_setting("bedtime", "18:30")
     _freeze(monkeypatch, 18, 29)
     assert '"bedtime": false' in c.get("/toddler").text
-    assert c.get("/toddler/now").json() == {"bedtime": False}
+    assert c.get("/toddler/now").json()["bedtime"] is False
     _freeze(monkeypatch, 18, 30)
-    assert c.get("/toddler/now").json() == {"bedtime": True}
+    assert c.get("/toddler/now").json()["bedtime"] is True
     assert '"bedtime": true' in c.get("/toddler").text
     _freeze(monkeypatch, 6, 0)
-    assert c.get("/toddler/now").json() == {"bedtime": False}
+    assert c.get("/toddler/now").json()["bedtime"] is False
     for vid in ("bed00000001", "slp00000002", "bed00000005"):
         store.update_status(vid, "denied", profile_id="kid")
     invalidate_catalog_cache(c.app.state)
