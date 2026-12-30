@@ -89,6 +89,11 @@
 
     <div class="tp-timesup" role="img" aria-label="{{ t('Sleep') }}">&#x1F634;</div>
 </div>
+{# Meal time (/eat): covers everything until the parent sends /eat again. #}
+<div class="teat" id="teat" role="img" aria-label="EAT!"{% if not player_config.eat %} hidden{% endif %}>
+    <div class="teat-plate">&#x1F37D;&#xFE0F;</div>
+    <div class="teat-word">EAT!</div>
+</div>
 <script type="application/json" id="tp-config" nonce="{{ csp_nonce() }}">{{ dict(player_config, embedHost=embed_host) | tojson }}</script>
 <script src="/static/player-sync.js?v={{ sync_v }}" defer></script>
 <script src="/static/toddler-player.js?v={{ toddler_v }}" defer></script>

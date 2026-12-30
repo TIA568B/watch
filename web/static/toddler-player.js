@@ -10,6 +10,7 @@
     var root = document.getElementById('tplayer');
     if (!cfgEl || !root) return;
     var cfg = JSON.parse(cfgEl.textContent);
+    var eating = !!cfg.eat;   // meal time (/eat); see checkEat
 
     var tap = document.getElementById('tp-tap');
     var big = document.getElementById('tp-big');
@@ -215,6 +216,7 @@
     function onStateChange(e) {
         if (timesUpShown || state() === 'closed') return;
         if (e.data === YT.PlayerState.PLAYING) {
+            if (eating) { try { player.pauseVideo(); } catch (err) {} }
             started = true;
             root.classList.add('tp-started');
             setState('playing');
@@ -252,7 +254,7 @@
 
     // --- opening and closing ---
     function open(vid, push) {
-        if (timesUpShown || !vid) return;
+        if (timesUpShown || !vid || eating) return;
         // Hand in the previous video's seconds before the server is told about the new one.
         var flushed = null;
         if (countingFor && playSeconds > 0) flushed = report(true, false);
@@ -300,7 +302,7 @@
     }
 
     function play() {
-        if (!player || timesUpShown) return;
+        if (!player || timesUpShown || eating) return;
         if (state() === 'ended') { clearPosition(current); player.seekTo(0, true); }
         player.playVideo();
         unmute();
@@ -607,6 +609,24 @@
             .then(function () { checking = false; });
     }
     setInterval(checkBedtime, 20000);
+
+    // Meal time (/eat): pause and show EAT! until the parent sends /eat again. The video then
+    // stays paused where it was; a tap plays it.
+    var eatBox = document.getElementById('teat');
+    function setEat(on) {
+        eating = on;
+        if (eatBox) eatBox.hidden = !on;
+        if (on && state() === 'playing') { try { player.pauseVideo(); } catch (e) {} }
+    }
+    function checkEat() {
+        if (document.visibilityState === 'hidden') return;
+        fetch('/toddler/eat', {headers: {Accept: 'application/json'}, cache: 'no-store'})
+            .then(function (r) { return r.json(); })
+            .then(function (d) { if (typeof d.eat === 'boolean') setEat(d.eat); })
+            .catch(function () {});
+    }
+    setEat(eating);
+    setInterval(checkEat, 3000);
     window.addEventListener('pageshow', function (e) { if (e.persisted) checkBedtime(); });
 
     window.addEventListener('popstate', function (e) {

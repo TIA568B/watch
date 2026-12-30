@@ -812,3 +812,23 @@ def test_replay_icon_only_when_ended_and_late_ended_is_ignored():
     assert ".tp-icon-replay, .tp-icon-pause { display: none; }" in css
     assert '.tplayer[data-state="ended"] .tp-icon-replay { display: block; }' in css
     assert "if (state() === 'loading') return;" in js
+
+
+def test_eat_shows_on_home_and_endpoint_and_toggles(store):
+    from data import playback_stop as ps
+    c = _client(store)
+    assert c.get("/toddler/eat").json() == {"eat": False}
+    html = c.get("/toddler").text
+    assert 'id="teat"' in html and 'EAT!' in html
+    assert 'id="teat" role="img" aria-label="EAT!" hidden' in html
+    ps.set_eat(store, True)
+    assert c.get("/toddler/eat").json() == {"eat": True}
+    assert 'id="teat" role="img" aria-label="EAT!" hidden' not in c.get("/toddler").text
+    ps.set_eat(store, False)
+    assert ps.eat_on(store) is False
+
+
+def test_eat_endpoint_needs_a_toddler_profile(store):
+    c = _client(store)
+    store.set_toddler_mode("kid", False)
+    assert c.get("/toddler/eat").status_code == 404
