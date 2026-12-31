@@ -7,6 +7,7 @@
 - The Unraid template (`unraid-template.xml`) and the Unraid install guide. Watch is not run on Unraid.
 
 **Changed**
+- `prod/make_pwa_icons.py` uses Pillow only; numpy is no longer needed to rebuild the icons.
 - Image: pip, setuptools and wheel are removed after install. This clears the 10 CVEs that have a fix (2 high, 6 medium, 2 low).
 - Times are shown in 24-hour format by default. Set `time_format: 12h` for AM/PM.
 - Docs: setup steps corrected (localhost-only port, plain-HTTP login, time zone in `config.yaml`, first production start) and new screenshots, including the toddler view.
