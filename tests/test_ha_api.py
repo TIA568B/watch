@@ -432,8 +432,9 @@ def test_minutes_required_for_timer_and_bonus(ha):
 
 
 def test_bonus_minutes_same_settings_as_time_add(ha, store):
+    from web.routers.ha_api import _tz
     cs = ChildStore(store, "kid")
-    today = get_today_str("")
+    today = get_today_str(_tz(ha.app.state))      # the app's day, not UTC's (they differ near midnight)
     assert cmd(ha, "bonus_minutes", minutes=15, profile="kid").json()["bonus_minutes_today"] == 15
     assert cmd(ha, "bonus_minutes", minutes=5).json()["bonus_minutes_today"] == 20
     assert get_bonus_minutes(cs, today) == 20

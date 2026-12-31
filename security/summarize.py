@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuild reports/summary.json from scan outputs. Usage: summarize.py [sca|sast|dast]
+"""Rebuild reports/summary.json from scan outputs. Usage: summarize.py [sca|sast|dast|image]
 (the named scan gets last_run=now). Counts only: no finding text, no secret values."""
 import json, os, sys, datetime as dt
 from pathlib import Path
@@ -63,6 +63,22 @@ def dast():
             bump(c, {"3": "HIGH", "2": "MEDIUM", "1": "LOW"}.get(str(a.get("riskcode")), ""))
     return c
 
+def image():
+    """CVEs in the built prod image: all of them, and the ones with a fix out (`fixable`).
+    A missing report counts one high in each, so a scan that did not run never reads "clean"."""
+    c, fix = zero(), zero()
+    t = load(R / "image/trivy-image.json")
+    if t is None:
+        bump(c, "HIGH")
+        bump(fix, "HIGH")
+    for r in (t or {}).get("Results", []):
+        for v in r.get("Vulnerabilities") or []:
+            bump(c, v.get("Severity"))
+            if v.get("FixedVersion"):
+                bump(fix, v.get("Severity"))
+    c["fixable"] = fix
+    return c
+
 def next_dast():
     now = dt.datetime.now().astimezone()
     n = now.replace(hour=0, minute=1, second=0, microsecond=0)
@@ -72,6 +88,7 @@ def next_dast():
 
 lr_file = R / ".last_run.json"
 last = load(lr_file) or {"sca": None, "sast": None, "dast": None}
+last.setdefault("image", None)
 now = dt.datetime.now().astimezone().isoformat(timespec="seconds")
 if len(sys.argv) > 1 and sys.argv[1] in last:
     last[sys.argv[1]] = now
@@ -80,7 +97,7 @@ vf = SEC / "verdict.txt"
 summary = {
     "updated_at": now,
     "trust_verdict": vf.read_text().strip() if vf.exists() else "unassessed",
-    "counts": {"sca": sca(), "sast": sast(), "dast": dast()},
+    "counts": {"sca": sca(), "sast": sast(), "dast": dast(), "image": image()},
     "last_run": last,
     "next_dast_run": next_dast(),
 }

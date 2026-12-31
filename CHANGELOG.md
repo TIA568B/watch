@@ -7,6 +7,7 @@
 - The Unraid template (`unraid-template.xml`) and the Unraid install guide. Watch is not run on Unraid.
 
 **Changed**
+- Image: pip, setuptools and wheel are removed after install. This clears the 10 CVEs that have a fix (2 high, 6 medium, 2 low).
 - Times are shown in 24-hour format by default. Set `time_format: 12h` for AM/PM.
 - Docs: setup steps corrected (localhost-only port, plain-HTTP login, time zone in `config.yaml`, first production start) and new screenshots, including the toddler view.
 - Toddler player: the end of a video is no longer missed on iPad, so replay and Up next show again.
@@ -19,6 +20,7 @@
 - Home Assistant integration renamed to Watch (0.2.0). The integration domain is now `watch` (was `kidsafe`), the folder is `custom_components/watch`, services are `watch.*`, and the card is `custom:watch-card` (`watch-card.js`). Nobody had installed it yet, so there is no migration. README and `docs/home-assistant.md` carry the Add to Home Assistant (HACS) and config-flow buttons.
 
 **Added**
+- Nightly image scan (`security/run_image_scan.sh`, 00:31): trivy on the built prod image. `summary.json` gains `counts.image`, with `fixable` for CVEs that have a fix out. It does not gate deploys.
 - Home Assistant 0.3.0: Meal time and Getting dressed switches, `watch.start_break` and `watch.end_break`, break buttons on the card, and a Bedtime sensor. The API has `break` in the state and the commands `break_start` and `break_end`; `play` and `skip_random` are refused during a break.
 - `/dress`: like `/eat`, with GET DRESSED and a shirt, and the poll "Are they dressed?". Both share one break setting (`break_mode`).
 - `/eat`: meal time. Every toddler player pauses and shows EAT! with a plate until `/eat` is sent again.
