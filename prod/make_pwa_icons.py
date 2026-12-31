@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the Watch logo, favicons, home-screen icons and the offline picture (Pillow + numpy).
+"""Build the Watch logo, favicons, home-screen icons and the offline picture (Pillow only).
 
 Source: docs/brand/watch-logo-source.webp (the logo tile on a black square).
 Run from the repo root: python3 prod/make_pwa_icons.py
@@ -9,8 +9,7 @@ and docs/brand/watch-logo.png for the README.
 """
 from pathlib import Path
 
-import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "web" / "static"
@@ -25,9 +24,10 @@ TILE_RADIUS = 248          # corner radius of the tile in the 1254px source
 
 
 def _tile_box(im: Image.Image) -> tuple[int, int, int, int]:
-    a = np.asarray(im.convert("RGB")).astype(int)
-    ys, xs = np.where(a.max(axis=2) > 8)
-    return int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1
+    """The box around every pixel whose brightest channel is above 8 (the tile, not the black)."""
+    r, g, b = im.convert("RGB").split()
+    brightest = ImageChops.lighter(ImageChops.lighter(r, g), b)
+    return brightest.point(lambda v: 255 if v > 8 else 0).getbbox()
 
 
 def tile() -> Image.Image:
