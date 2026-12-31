@@ -7,6 +7,7 @@
 - The Unraid template (`unraid-template.xml`) and the Unraid install guide. Watch is not run on Unraid.
 
 **Changed**
+- `requirements.txt`: every lowest allowed version is now the version prod runs (for example jinja2 3.1.6, yt-dlp 2026.12.12), so scanners that read the range no longer flag old releases.
 - `requirements.txt`: python-multipart floor raised to 0.0.37 (the tested version), so the range no longer allows releases with CVE-2026-24486.
 - `requirements.txt`: aiohttp floor raised to 3.14.5 (the tested version), so the range no longer allows releases with CVE-2024-23334.
 - `prod/make_pwa_icons.py` uses Pillow only; numpy is no longer needed to rebuild the icons.
