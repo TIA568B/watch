@@ -5,7 +5,7 @@ Source: docs/brand/watch-logo-source.webp (the logo tile on a black square).
 Run from the repo root: python3 prod/make_pwa_icons.py
 Writes, in web/static: watch-logo.png, favicon-32.png, favicon.png, icon-192.png, icon-512.png,
 icon-maskable-512.png, apple-touch-icon.png, offline.png, bg-doodle.png (recoloured in place);
-and docs/brand/watch-logo.png for the README.
+docs/brand/watch-logo.png for the README; and the Home Assistant integration's brand/icon.png.
 """
 from pathlib import Path
 
@@ -15,7 +15,8 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "web" / "static"
 SRC = ROOT / "docs" / "brand" / "watch-logo-source.webp"
 
-BG = (14, 13, 20)          # the tile's own near-black, also the PWA background colour (#0e0d14)
+BG = (14, 13, 20)          # the PWA background colour (#0e0d14), behind the offline picture
+TILE = (9, 10, 17)         # the logo tile's own near-black, so filled corners and margins show no seam
 MINT = (158, 245, 187)     # #9ef5bb
 LILAC = (180, 138, 242)    # #b48af2
 CORAL = (255, 154, 168)    # #ff9aa8
@@ -51,9 +52,9 @@ def tile() -> Image.Image:
 def full_bleed(size: int, scale: float = 1.0) -> Image.Image:
     """The tile's artwork on an opaque square of the tile colour; `scale` < 1 leaves a margin (maskable)."""
     t = tile()
-    bg = Image.new("RGBA", t.size, BG + (255,))
+    bg = Image.new("RGBA", t.size, TILE + (255,))
     flat = Image.alpha_composite(bg, t)                # corners filled with the tile colour
-    canvas = Image.new("RGB", (size, size), BG)
+    canvas = Image.new("RGB", (size, size), TILE)
     inner = int(size * scale)
     canvas.paste(flat.convert("RGB").resize((inner, inner), Image.LANCZOS), ((size - inner) // 2,) * 2)
     return canvas
@@ -94,8 +95,9 @@ def main() -> None:
     t.resize((180, 180), Image.LANCZOS).save(OUT / "favicon.png", optimize=True)
     full_bleed(192).save(OUT / "icon-192.png", optimize=True)
     full_bleed(512).save(OUT / "icon-512.png", optimize=True)
-    full_bleed(512, 0.78).save(OUT / "icon-maskable-512.png", optimize=True)   # inside the 80% safe circle
+    full_bleed(512, 0.72).save(OUT / "icon-maskable-512.png", optimize=True)   # inside the 80% safe circle
     full_bleed(180).save(OUT / "apple-touch-icon.png", optimize=True)          # opaque, iOS rounds it
+    full_bleed(256).save(ROOT / "homeassistant" / "custom_components" / "watch" / "brand" / "icon.png", optimize=True)
     offline().save(OUT / "offline.png", optimize=True)
     tint_doodles(OUT / "bg-doodle.png")
 
