@@ -1,5 +1,5 @@
-const STATIC_CACHE = "watch-static-v8";
-const RUNTIME_CACHE = "watch-runtime-v8";
+const STATIC_CACHE = "watch-static-v9";
+const RUNTIME_CACHE = "watch-runtime-v9";
 // A navigation that never resolves looks identical to a frozen app: the cached
 // shell paints and nothing else ever happens. Bound it so the origin being
 // unreachable surfaces as an error page instead of an infinite splash screen.
