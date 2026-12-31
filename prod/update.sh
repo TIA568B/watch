@@ -39,7 +39,13 @@ print("gate counts (critical+high):", bad); sys.exit(1 if any(bad.values()) else
 PY
 DC build
 DC up -d
-if wait_healthy 30; then echo "update ok"; exit 0; fi
+if wait_healthy 30; then
+  # Best-effort: refresh the image CVE numbers for the new image. Never fails or rolls back the update.
+  # Printed before "update ok" so that stays the last line of the log.
+  if timeout 300 "$REPO_DIR/security/run_image_scan.sh" >/dev/null 2>&1; then echo "image scan: ok"
+  else echo "image scan: skipped (failed or timed out after 300 s)"; fi
+  echo "update ok"; exit 0
+fi
 echo "NOT healthy: rolling back"
 if docker image inspect kidsafe-prod:rollback >/dev/null 2>&1; then
   docker tag kidsafe-prod:rollback kidsafe-prod:local

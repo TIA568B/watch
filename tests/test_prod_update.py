@@ -162,3 +162,13 @@ def test_runner_reports_gate_failure_and_clears_a_stale_marker(tmp_path):
     _run_runner(prod)
     data = json.loads((prod / "requests" / RESULT).read_text())
     assert data["status"] == "gate" and data["exit_code"] == 1
+
+
+def test_update_sh_scans_image_only_after_healthy_and_keeps_update_ok_last():
+    text = (REPO / "prod" / "update.sh").read_text()
+    healthy = text.index("if wait_healthy 30; then")
+    scan = text.index("run_image_scan.sh")
+    ok = text.index('echo "update ok"')
+    rollback = text.index("NOT healthy: rolling back")
+    assert healthy < scan < ok < rollback
+    assert "timeout 300" in text and "image scan: skipped" in text
