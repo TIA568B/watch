@@ -12,5 +12,7 @@ docker run --rm --memory 1g -v /var/run/docker.sock:/var/run/docker.sock:ro -v t
   > "$OUT/trivy-image.json" 2> "$OUT/trivy-image.err"
 docker run --rm --memory 1g -v /var/run/docker.sock:/var/run/docker.sock:ro -v trivy-cache:/root/.cache \
   "$TRIVY_IMG" image --quiet --scanners vuln --ignore-unfixed "$IMAGE" > "$OUT/trivy-image-fixable.txt" 2>&1
+# Best effort, and before summarize.py so the summary carries the fresh EoL dates.
+"$SEC_DIR/run_eol_check.sh" >/dev/null 2>&1 || true
 python3 "$SEC_DIR/summarize.py" image >/dev/null
 echo "Image reports in $OUT"

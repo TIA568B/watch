@@ -2,6 +2,7 @@
 ## Unreleased
 
 **Added**
+- `security/run_eol_check.sh` (run by the image scan) reads the Python and Debian versions in the prod image and their end-of-life dates; `summary.json` has an `eol` block with `past` and `within_365` counts.
 - `security/summary.json` has a `fixable_open` block (count, oldest first-seen date, days open) for CVEs that have a fix; first-seen dates are kept in `reports/.first_seen.json`.
 
 **Changed**
