@@ -1,6 +1,9 @@
 # Changelog
 ## Unreleased
 
+**Added**
+- `security/check_github_alerts.sh`: read-only check of GitHub code scanning, Dependabot and secret scanning alerts for watch and hawatch; prints only new ones.
+
 **Changed**
 - Toddler player: only a valid YouTube video id can reach the player URL (CodeQL js/xss-through-dom).
 
