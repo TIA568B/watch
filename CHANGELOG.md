@@ -1,6 +1,10 @@
 # Changelog
 ## Unreleased
 
+## v2.0.0 - 2026-12-31
+
+First Watch release. Watch is a fork of brainrotguard v1.33.0 and goes its own way from here: Signal replaces Telegram, the app is renamed Watch, and there is a toddler view for tablets.
+
 **Removed**
 - Norwegian: the translation, the Norwegian words in toddler search and bedtime mode, and the `locale` setting. Watch is English only. An existing `locale` line in `config.yaml` is ignored.
 - The automatic "new version" message. It followed releases of the original project, not this one. `/update` is unchanged.
