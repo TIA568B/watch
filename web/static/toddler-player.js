@@ -179,7 +179,9 @@
     }
 
     // --- the player itself ---
+    var VID_RE = /^[A-Za-z0-9_-]{11}$/;   // a YouTube video id; nothing else reaches the player URL
     function createPlayer(vid, start) {
+        if (!VID_RE.test(vid)) return;
         var placeholder = document.getElementById('ytplayer');
         var iframe = document.createElement('iframe');
         iframe.id = 'ytplayer';
@@ -254,7 +256,7 @@
 
     // --- opening and closing ---
     function open(vid, push) {
-        if (timesUpShown || !vid || onBreak) return;
+        if (timesUpShown || !VID_RE.test(vid || '') || onBreak) return;
         // Hand in the previous video's seconds before the server is told about the new one.
         var flushed = null;
         if (countingFor && playSeconds > 0) flushed = report(true, false);
@@ -679,7 +681,7 @@
             if (c.id === 'break') { if (!onBreak) checkBreak(); setBreak({}); return; }   // remember to carry on after
             if (c.type === 'pause') { try { player.pauseVideo(); } catch (e) {} }
             else if (c.type === 'play') play();
-            else if (c.type === 'skip' && /^[A-Za-z0-9_-]{11}$/.test(c.video_id || '')) open(c.video_id, state() === 'closed');
+            else if (c.type === 'skip' && VID_RE.test(c.video_id || '')) open(c.video_id, state() === 'closed');
         }
     });
 

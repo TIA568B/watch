@@ -1,6 +1,9 @@
 # Changelog
 ## Unreleased
 
+**Changed**
+- Toddler player: only a valid YouTube video id can reach the player URL (CodeQL js/xss-through-dom).
+
 ## v2.1.0 - 2026-12-31
 
 **Added**
