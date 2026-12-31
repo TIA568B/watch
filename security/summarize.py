@@ -80,29 +80,66 @@ def image():
     return c
 
 def next_dast():
-    now = dt.datetime.now().astimezone()
+    now = now_dt()
     n = now.replace(hour=0, minute=1, second=0, microsecond=0)
     if n <= now:
         n += dt.timedelta(days=1)
     return n.isoformat()
 
-lr_file = R / ".last_run.json"
-last = load(lr_file) or {"sca": None, "sast": None, "dast": None}
-last.setdefault("image", None)
-now = dt.datetime.now().astimezone().isoformat(timespec="seconds")
-if len(sys.argv) > 1 and sys.argv[1] in last:
-    last[sys.argv[1]] = now
-lr_file.write_text(json.dumps(last))
-vf = SEC / "verdict.txt"
-summary = {
-    "updated_at": now,
-    "trust_verdict": vf.read_text().strip() if vf.exists() else "unassessed",
-    "counts": {"sca": sca(), "sast": sast(), "dast": dast(), "image": image()},
-    "last_run": last,
-    "next_dast_run": next_dast(),
-}
-prev = load(R / "summary.json") or {}
-if "upstream_sync" in prev:          # owned by upstream_sync.sh; keep it across rescans
-    summary["upstream_sync"] = prev["upstream_sync"]
-(R / "summary.json").write_text(json.dumps(summary, indent=2))
-print(json.dumps(summary))
+def now_dt():
+    return dt.datetime.now().astimezone()
+
+def fixable_keys():
+    """'<CVE id>|<package>' for every finding with a fix: trivy FixedVersion, pip-audit fix_versions."""
+    keys = set()
+    for f in ("sca/pip-audit.json", "sca/trivy-fs.json", "image/trivy-image.json"):
+        if load(R / f) is None:        # scan did not run: keep every known key, so a gap never resets dates
+            keys |= set(load(R / ".first_seen.json") or {})
+            break
+    for d in (load(R / "sca/pip-audit.json") or {}).get("dependencies", []):
+        for v in d.get("vulns", []):
+            if v.get("fix_versions"):
+                keys.add(f"{v.get('id')}|{d.get('name')}")
+    for f in ("sca/trivy-fs.json", "image/trivy-image.json"):
+        for r in (load(R / f) or {}).get("Results", []):
+            for v in r.get("Vulnerabilities") or []:
+                if v.get("FixedVersion"):
+                    keys.add(f"{v.get('VulnerabilityID')}|{v.get('PkgName')}")
+    return keys
+
+def fixable_open(keys, state_file, now):
+    """Keep first-seen times in state_file (new key = now, fixed key dropped); return the summary block."""
+    old = load(state_file) or {}
+    seen = {k: old.get(k) or now.isoformat(timespec="seconds") for k in sorted(keys)}
+    Path(state_file).write_text(json.dumps(seen, indent=2))
+    oldest = min(seen.values(), default=None, key=lambda t: dt.datetime.fromisoformat(t))
+    days = (now - dt.datetime.fromisoformat(oldest)).days if oldest else 0
+    return {"count": len(seen), "oldest_first_seen": oldest, "oldest_days": days}
+
+def main():
+    lr_file = R / ".last_run.json"
+    last = load(lr_file) or {"sca": None, "sast": None, "dast": None}
+    last.setdefault("image", None)
+    now_t = now_dt()
+    now = now_t.isoformat(timespec="seconds")
+    if len(sys.argv) > 1 and sys.argv[1] in last:
+        last[sys.argv[1]] = now
+    lr_file.write_text(json.dumps(last))
+    vf = SEC / "verdict.txt"
+    summary = {
+        "updated_at": now,
+        "trust_verdict": vf.read_text().strip() if vf.exists() else "unassessed",
+        "counts": {"sca": sca(), "sast": sast(), "dast": dast(), "image": image()},
+        "last_run": last,
+        "next_dast_run": next_dast(),
+        "fixable_open": fixable_open(fixable_keys(), R / ".first_seen.json", now_t),
+    }
+    prev = load(R / "summary.json") or {}
+    if "upstream_sync" in prev:          # owned by upstream_sync.sh; keep it across rescans
+        summary["upstream_sync"] = prev["upstream_sync"]
+    (R / "summary.json").write_text(json.dumps(summary, indent=2))
+    print(json.dumps(summary))
+
+
+if __name__ == "__main__":
+    main()
