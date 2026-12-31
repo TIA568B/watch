@@ -120,7 +120,7 @@ The first button adds the repository to HACS. The second starts the setup after 
 
 **With HACS** (the repository is public, release v0.2.0 or newer): HACS, three dots, **Custom repositories**, add `https://github.com/TIA568B/hawatch` as type **Integration**, download **Watch**, restart HA.
 
-**By hand:** copy `homeassistant/custom_components/watch/` from this repository into `<HA config>/custom_components/watch/`, then restart HA.
+**By hand:** copy `custom_components/watch/` from [TIA568B/hawatch](https://github.com/TIA568B/hawatch) into `<HA config>/custom_components/watch/`, then restart HA.
 
 Then **Settings, Devices & services, Add integration, Watch**, and enter:
 
@@ -218,5 +218,4 @@ REST sensors and `rest_command` work: you can read `/api/ha/state` into sensors 
 
 ## For developers
 
-- The integration source is `homeassistant/custom_components/watch/`. Its tests are in `homeassistant/tests/` and need Python 3.13 or newer: `cd homeassistant && pip install -r requirements-test.txt && python -m pytest`.
-- `homeassistant/publish.sh <hawatch-checkout>` copies the source into a checkout of the HACS repository. It never commits or uploads. The published copy is never edited by hand.
+- The integration source and its tests live only in [TIA568B/hawatch](https://github.com/TIA568B/hawatch). Its README says how to run the tests.

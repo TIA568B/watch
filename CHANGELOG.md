@@ -1,6 +1,9 @@
 # Changelog
 ## Unreleased
 
+**Changed**
+- The Home Assistant integration now lives only in [TIA568B/hawatch](https://github.com/TIA568B/hawatch). `homeassistant/` and `publish.sh` are gone from this repository. The `/api/ha` routes are unchanged.
+
 ## v2.0.0 - 2026-12-31
 
 First Watch release. Watch is a fork of brainrotguard v1.33.0 and goes its own way from here: Signal replaces Telegram, the app is renamed Watch, and there is a toddler view for tablets.
