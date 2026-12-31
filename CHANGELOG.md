@@ -1,11 +1,14 @@
 # Changelog
 ## Unreleased
 
+## v2.1.0 - 2026-12-31
+
 **Added**
 - `security/run_eol_check.sh` (run by the image scan) reads the Python and Debian versions in the prod image and their end-of-life dates; `summary.json` has an `eol` block with `past` and `within_365` counts.
 - `security/summary.json` has a `fixable_open` block (count, oldest first-seen date, days open) for CVEs that have a fix; first-seen dates are kept in `reports/.first_seen.json`.
 
 **Changed**
+- The image now runs Python 3.13 (was 3.11, which reaches end of life on 2027-10-31). No change for kids or parents.
 - `prod/update.sh` rescans the new image after a healthy update (best effort, 300 s limit, never rolls back), so the image CVE numbers are not stale.
 - The Home Assistant integration now lives only in [TIA568B/hawatch](https://github.com/TIA568B/hawatch). `homeassistant/` and `publish.sh` are gone from this repository. The `/api/ha` routes are unchanged.
 
