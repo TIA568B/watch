@@ -7,6 +7,7 @@
 - The Unraid template (`unraid-template.xml`) and the Unraid install guide. Watch is not run on Unraid.
 
 **Changed**
+- `requirements.txt`: python-multipart floor raised to 0.0.37 (the tested version), so the range no longer allows releases with CVE-2026-24486.
 - `requirements.txt`: aiohttp floor raised to 3.14.5 (the tested version), so the range no longer allows releases with CVE-2024-23334.
 - `prod/make_pwa_icons.py` uses Pillow only; numpy is no longer needed to rebuild the icons.
 - Image: pip, setuptools and wheel are removed after install. This clears the 10 CVEs that have a fix (2 high, 6 medium, 2 low).
