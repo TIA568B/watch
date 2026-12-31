@@ -20,6 +20,7 @@
 - Home Assistant integration renamed to Watch (0.2.0). The integration domain is now `watch` (was `kidsafe`), the folder is `custom_components/watch`, services are `watch.*`, and the card is `custom:watch-card` (`watch-card.js`). Nobody had installed it yet, so there is no migration. README and `docs/home-assistant.md` carry the Add to Home Assistant (HACS) and config-flow buttons.
 
 **Added**
+- Nightly image scan (`security/run_image_scan.sh`, 00:31): trivy on the built prod image. `summary.json` gains `counts.image`, with `fixable` for CVEs that have a fix out. It does not gate deploys.
 - Home Assistant 0.3.0: Meal time and Getting dressed switches, `watch.start_break` and `watch.end_break`, break buttons on the card, and a Bedtime sensor. The API has `break` in the state and the commands `break_start` and `break_end`; `play` and `skip_random` are refused during a break.
 - `/dress`: like `/eat`, with GET DRESSED and a shirt, and the poll "Are they dressed?". Both share one break setting (`break_mode`).
 - `/eat`: meal time. Every toddler player pauses and shows EAT! with a plate until `/eat` is sent again.
