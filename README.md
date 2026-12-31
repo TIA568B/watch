@@ -4,7 +4,7 @@
 
 <p align="center">
   <strong>YouTube approval system for kids.</strong><br>
-  Your child searches for videos on a tablet. You approve or deny from your phone via Signal.
+  YouTube approval system for kids with a toddler friendly view and tantrum mitigation controls.
 </p>
 
 <p align="center">
