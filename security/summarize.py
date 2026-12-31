@@ -79,6 +79,20 @@ def image():
     c["fixable"] = fix
     return c
 
+def eol():
+    """Parts of the prod image past end of life or ending within a year, from reports/eol/eol.json.
+    days_left is recomputed from the date, so it is right even when the file is old. Missing file = None."""
+    rows = load(R / "eol/eol.json")
+    if rows is None:
+        return None
+    today = now_dt().date()
+    items = []
+    for r in rows:
+        d = (dt.date.fromisoformat(r["eol"]) - today).days if r.get("eol") else None
+        items.append({**r, "days_left": d})
+    days = [i["days_left"] for i in items if i["days_left"] is not None]
+    return {"past": sum(d < 0 for d in days), "within_365": sum(0 <= d <= 365 for d in days), "items": items}
+
 def next_dast():
     now = now_dt()
     n = now.replace(hour=0, minute=1, second=0, microsecond=0)
@@ -133,6 +147,7 @@ def main():
         "last_run": last,
         "next_dast_run": next_dast(),
         "fixable_open": fixable_open(fixable_keys(), R / ".first_seen.json", now_t),
+        "eol": eol(),
     }
     prev = load(R / "summary.json") or {}
     if "upstream_sync" in prev:          # owned by upstream_sync.sh; keep it across rescans
