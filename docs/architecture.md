@@ -69,7 +69,7 @@ sequenceDiagram
 | Data | `data/` | SQLite: videos, profiles, settings (`video_store.py`, `child_store.py`). Bedtime, stop timers and player state have their own modules. |
 | YouTube | `youtube/` | yt-dlp search and metadata. No API key. |
 | Text | `i18n/` | UI wording and time formatting. English only. |
-| Home Assistant integration | `homeassistant/` | Custom integration and card. Published to the `hawatch` repository by `homeassistant/publish.sh`. |
+| Home Assistant integration | [TIA568B/hawatch](https://github.com/TIA568B/hawatch) | Custom integration and card. Not part of this repository. |
 | Ops | `prod/`, `security/` | Update, backup, rollback and Signal scripts. Security scans. |
 
 The chat backend is chosen by `BRG_NOTIFY_BACKEND`: `signal` (default) or `none`.
