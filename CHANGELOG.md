@@ -5,6 +5,7 @@
 - `security/summary.json` has a `fixable_open` block (count, oldest first-seen date, days open) for CVEs that have a fix; first-seen dates are kept in `reports/.first_seen.json`.
 
 **Changed**
+- `prod/update.sh` rescans the new image after a healthy update (best effort, 300 s limit, never rolls back), so the image CVE numbers are not stale.
 - The Home Assistant integration now lives only in [TIA568B/hawatch](https://github.com/TIA568B/hawatch). `homeassistant/` and `publish.sh` are gone from this repository. The `/api/ha` routes are unchanged.
 
 ## v2.0.0 - 2026-12-31
