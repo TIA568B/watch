@@ -571,8 +571,9 @@ def test_search_terms_are_the_twelve_in_order():
         ("monkey", "🐵"), ("dentist", "🦷"), ("potty", "🚽"), ("swimming", "🏊"),
         ("splash", "💦"), ("vegan", "🥦"),
         ("sandpit", "🪣"), ("beach", "🏖️"), ("bath", "🛁"),
-        ("horse", "🐴"), ("seahorse", "🐠"), ("recycling", "♻️"), ("bear", "🐻")]
-    assert len({t.id for t in SEARCH_TERMS}) == 25
+        ("horse", "🐴"), ("seahorse", "🐠"), ("recycling", "♻️"), ("bear", "🐻"),
+        ("lion", "🦁"), ("elephant", "🐘"), ("giraffe", "🦒"), ("duck", "🦆"), ("chicken", "🐔"), ("cow", "🐮"), ("sheep", "🐑"), ("rabbit", "🐰"), ("frog", "🐸"), ("penguin", "🐧"), ("shark", "🦈"), ("dinosaur", "🦕")]
+    assert len({t.id for t in SEARCH_TERMS}) == 37
     assert term_by_id("dog").label == "Dog" and term_by_id("nope") is None
 
 
@@ -615,6 +616,11 @@ def test_search_terms_are_the_twelve_in_order():
     ("bear", {"title": "We're going on a bear hunt"}, True),
     ("bear", {"title": "Teddy bears picnic"}, True),
     ("bear", {"title": "Bearing left at the park"}, False),
+    ("duck", {"title": "Five little ducks"}, True),
+    ("dinosaur", {"title": "Dino dance party"}, True),
+    ("rabbit", {"title": "Bunny hop song"}, True),
+    ("cow", {"title": "Cowboy songs"}, False),
+    ("lion", {"title": "Dandelion seeds"}, False),
 ])
 def test_search_match_rules(term, video, hit):
     from web.search_terms import matches, term_by_id

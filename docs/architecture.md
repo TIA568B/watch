@@ -81,7 +81,7 @@ A profile in toddler mode (`/child toddler <name> on`) gets `/toddler` as its ho
 - One player page (`web/static/toddler-player.js`) stays loaded for the visit. Every Home button returns to the main grid and loads a new set of videos; the tablet's back gesture steps back one screen.
 - When a video ends, the player offers one Up next video and four suggestions, chosen by `pick_next()` in `web/routers/toddler.py`. Nothing starts by itself.
 - `/eat` and `/dress` set one shared break (`data/playback_stop.py`). Open pages ask `/toddler/break` every 3 seconds, pause, show the break screen, and carry on when it ends.
-- Search is a fixed set of 25 emoji tiles (`web/search_terms.py`), 12 per screen, in a new order on every load. A tile with nothing to play right now is left out.
+- Search is a fixed set of 37 emoji tiles (`web/search_terms.py`), 12 per screen, in a new order on every load. A tile with nothing to play right now is left out.
 - The parent gate (`web/gate.py`) guards every adult page. It asks a sum, then a word or letter match, at level 1 to 5. Gate state is in memory.
 - `web/static/service-worker.js` and `offline.html` give the installable app and its offline screen. The toddler files are never cached by the service worker.
 

@@ -42,6 +42,18 @@ SEARCH_TERMS: tuple[SearchTerm, ...] = (
                image="/static/search/seahorse.png"),
     SearchTerm("recycling", "♻️", "Recycling", ("recycling", "recycle", "recycled")),
     SearchTerm("bear", "🐻", "Bear", ("bear", "bears", "teddy")),
+    SearchTerm("lion", "🦁", "Lion", ('lion', 'lions')),
+    SearchTerm("elephant", "🐘", "Elephant", ('elephant', 'elephants')),
+    SearchTerm("giraffe", "🦒", "Giraffe", ('giraffe', 'giraffes')),
+    SearchTerm("duck", "🦆", "Duck", ('duck', 'ducks', 'duckling')),
+    SearchTerm("chicken", "🐔", "Chicken", ('chicken', 'chick', 'hen')),
+    SearchTerm("cow", "🐮", "Cow", ('cow', 'cows', 'moo')),
+    SearchTerm("sheep", "🐑", "Sheep", ('sheep', 'lamb')),
+    SearchTerm("rabbit", "🐰", "Rabbit", ('rabbit', 'bunny', 'bunnies')),
+    SearchTerm("frog", "🐸", "Frog", ('frog', 'frogs')),
+    SearchTerm("penguin", "🐧", "Penguin", ('penguin', 'penguins')),
+    SearchTerm("shark", "🦈", "Shark", ('shark', 'sharks')),
+    SearchTerm("dinosaur", "🦕", "Dinosaur", ('dinosaur', 'dinosaurs', 'dino')),
 )
 
 _ID_RE = re.compile(r"[a-z0-9-]+")
