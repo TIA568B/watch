@@ -566,13 +566,13 @@ def test_search_terms_are_the_twelve_in_order():
     from web.search_terms import SEARCH_TERMS, term_by_id
     assert [(t.id, t.emoji) for t in SEARCH_TERMS] == [
         ("dog", "🐶"), ("baby", "👶"), ("cat", "🐱"), ("bus", "🚌"), ("car", "🚗"),
-        ("nature", "🌳"), ("nursery", "🧸"), ("school", "🏫"), ("park", "🛝"),
+        ("nature", "🌳"), ("nursery", "🖍"), ("school", "🏫"), ("park", "🛝"),
         ("pig", "🐷"), ("bed", "🛏️"), ("doctor", "🩺"),
         ("monkey", "🐵"), ("dentist", "🦷"), ("potty", "🚽"), ("swimming", "🏊"),
         ("splash", "💦"), ("vegan", "🥦"),
         ("sandpit", "🪣"), ("beach", "🏖️"), ("bath", "🛁"),
-        ("horse", "🐴"), ("seahorse", "🐠"), ("recycling", "♻️")]
-    assert len({t.id for t in SEARCH_TERMS}) == 24
+        ("horse", "🐴"), ("seahorse", "🐠"), ("recycling", "♻️"), ("bear", "🐻")]
+    assert len({t.id for t in SEARCH_TERMS}) == 25
     assert term_by_id("dog").label == "Dog" and term_by_id("nope") is None
 
 
@@ -612,6 +612,9 @@ def test_search_terms_are_the_twelve_in_order():
     ("recycling", {"title": "Recycling song for kids"}, True),
     ("recycling", {"title": "Why we recycle"}, True),
     ("recycling", {"title": "Cycling in the park"}, False),
+    ("bear", {"title": "We're going on a bear hunt"}, True),
+    ("bear", {"title": "Teddy bears picnic"}, True),
+    ("bear", {"title": "Bearing left at the park"}, False),
 ])
 def test_search_match_rules(term, video, hit):
     from web.search_terms import matches, term_by_id
