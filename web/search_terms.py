@@ -20,7 +20,7 @@ SEARCH_TERMS: tuple[SearchTerm, ...] = (
     SearchTerm("bus", "🚌", "Bus", ("bus",)),
     SearchTerm("car", "🚗", "Car", ("car",)),
     SearchTerm("nature", "🌳", "Nature", ("nature", "forest", "animals")),
-    SearchTerm("nursery", "🧸", "Nursery", ("nursery", "lullaby")),
+    SearchTerm("nursery", "🖍", "Nursery", ("nursery", "lullaby")),   # not a teddy: that reads as Bear
     SearchTerm("school", "🏫", "School", ("school",)),
     SearchTerm("park", "🛝", "Park", ("park", "playground")),
     SearchTerm("pig", "🐷", "Pig", ("pig", "piglet", "peppa")),
@@ -41,6 +41,7 @@ SEARCH_TERMS: tuple[SearchTerm, ...] = (
     SearchTerm("seahorse", "🐠", "Sea horse", ("seahorse", "sea horse"),
                image="/static/search/seahorse.png"),
     SearchTerm("recycling", "♻️", "Recycling", ("recycling", "recycle", "recycled")),
+    SearchTerm("bear", "🐻", "Bear", ("bear", "bears", "teddy")),
 )
 
 _ID_RE = re.compile(r"[a-z0-9-]+")

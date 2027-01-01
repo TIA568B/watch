@@ -1,6 +1,9 @@
 # Changelog
 ## Unreleased
 
+**Added**
+- Toddler search: a Bear tile (🐻). The Nursery tile now shows a crayon (🖍) so it is not mistaken for a bear.
+
 **Changed**
 - Toddler player: the embed host must be one of YouTube's own (youtube-nocookie.com or youtube.com).
 
