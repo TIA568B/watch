@@ -856,3 +856,54 @@ def test_player_resumes_after_a_break_when_it_was_playing():
     js = open("web/static/toddler-player.js", encoding="utf-8").read()
     assert "resumeAfterBreak = state() === 'playing'" in js
     assert "if (!on && was && resumeAfterBreak && state() === 'paused') play();" in js
+
+
+# --- newly approved videos first ---
+
+def _approved_ago(store, vid, hours, now):
+    from datetime import datetime, timezone
+    at = datetime.fromtimestamp(now - hours * 3600, timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+    store.conn.execute("UPDATE videos SET decided_at = ? WHERE video_id = ? AND profile_id = 'kid'", (at, vid))
+    store.conn.commit()
+
+
+def _fixed_clock(monkeypatch):
+    from types import SimpleNamespace
+    import web.playback as playback
+    now = 1_800_000_000.0
+    monkeypatch.setattr(playback, "time", SimpleNamespace(time=lambda: now))
+    return now
+
+
+def test_recent_approvals_come_first_newest_first(store, monkeypatch):
+    now = _fixed_clock(monkeypatch)
+    ids = _add_videos(store, n=6)
+    for vid, hours in ((ids[4], 3), (ids[5], 1), (ids[1], 5), (ids[2], 20)):
+        _approved_ago(store, vid, hours, now)
+    c = _client(store)
+    order = re.findall(r'data-vid="([^"]+)"', c.get("/toddler").text)
+    assert order[:2] == [ids[5], ids[4]]                 # 1h and 3h ago
+    assert order[2:] == [ids[0], ids[1], ids[2], ids[3]]  # 5h and 20h old ones are not pinned
+    shuffled = [v["video_id"] for v in c.get("/toddler/shuffle", params={"seen": ",".join(ids)}).json()["videos"]]
+    assert shuffled[:2] == [ids[5], ids[4]] and sorted(shuffled) == sorted(ids)
+    assert re.findall(r'data-vid="([^"]+)"', c.get("/toddler?new=1").text)[:2] == [ids[5], ids[4]]
+
+
+def test_recent_video_does_not_bypass_bedtime(store, monkeypatch):
+    import data.bedtime as bt
+    now = _fixed_clock(monkeypatch)
+    for vid, title in (("new00000001", "Loud trucks"), ("old00000001", "Lullaby for sleep")):
+        store.add_video(vid, title, "A", thumbnail_url="https://i.ytimg.com/vi/x/hqdefault.jpg",
+                        duration=60, profile_id="kid")
+        store.update_status(vid, "approved", profile_id="kid")
+    _approved_ago(store, "new00000001", 1, now)
+    store.set_setting("bedtime", "18:30")
+    from datetime import datetime as real
+    class _D(real):
+        @classmethod
+        def now(cls, tz=None):
+            return real(2027, 1, 1, 19, 0, tzinfo=tz)
+    monkeypatch.setattr(bt, "datetime", _D)
+    c = _client(store)
+    assert re.findall(r'data-vid="([^"]+)"', c.get("/toddler").text) == ["old00000001"]
+    assert [v["video_id"] for v in c.get("/toddler/shuffle").json()["videos"]] == ["old00000001"]

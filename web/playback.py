@@ -1,6 +1,7 @@
 """Shared by the regular watch page and the toddler player: find a video the child may watch."""
 
 import time
+from datetime import datetime, timezone
 
 from fastapi import Request
 
@@ -84,3 +85,26 @@ def playable_videos(state, cs, channel: str = "") -> tuple[list[dict], bool]:
             if not videos and not channel:     # nothing anywhere is left to play today
                 return [], True
     return videos, False
+
+
+NEW_VIDEO_SECONDS = 4 * 3600      # a video approved this recently shows first on the toddler home
+
+
+def _approved_at(video: dict) -> float:
+    """When a parent approved the video (decided_at, UTC), or 0. Channel-cache videos have none."""
+    try:
+        return datetime.strptime(video["decided_at"], "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc).timestamp()
+    except (KeyError, TypeError, ValueError):
+        return 0.0
+
+
+def recent_first(videos: list[dict]) -> list[dict]:
+    """Videos approved in the last 4 hours first (newest first), the rest in the order given.
+
+    Only reorders what playable_videos already allowed, so every filter still holds.
+    """
+    now = time.time()
+    recent = [v for v in videos if 0 < now - _approved_at(v) <= NEW_VIDEO_SECONDS]
+    recent.sort(key=_approved_at, reverse=True)
+    ids = {id(v) for v in recent}
+    return recent + [v for v in videos if id(v) not in ids]
