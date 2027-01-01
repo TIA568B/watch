@@ -180,6 +180,8 @@
 
     // --- the player itself ---
     var VID_RE = /^[A-Za-z0-9_-]{11}$/;   // a YouTube video id; nothing else reaches the player URL
+    // Only YouTube's own embed hosts may load in the player frame.
+    var EMBED_HOST = cfg.embedHost === 'https://www.youtube.com' ? 'https://www.youtube.com' : 'https://www.youtube-nocookie.com';
     function createPlayer(vid, start) {
         if (!VID_RE.test(vid)) return;
         var placeholder = document.getElementById('ytplayer');
@@ -191,7 +193,7 @@
         iframe.setAttribute('allow', 'autoplay; encrypted-media');
         // controls=0, disablekb=1: our own buttons replace YouTube's. playsinline=1 keeps iPad
         // from handing the video to its own fullscreen player. autoplay=1 starts it as part of the tap.
-        iframe.src = cfg.embedHost + '/embed/' + vid
+        iframe.src = EMBED_HOST + '/embed/' + vid
             + '?enablejsapi=1&autoplay=1&controls=0&disablekb=1&fs=0&rel=0&iv_load_policy=3&modestbranding=1&playsinline=1'
             + (start > 0 ? '&start=' + Math.floor(start) : '')
             + '&origin=' + encodeURIComponent(window.location.origin);

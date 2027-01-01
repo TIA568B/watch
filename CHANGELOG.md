@@ -1,6 +1,9 @@
 # Changelog
 ## Unreleased
 
+**Changed**
+- Toddler player: the embed host must be one of YouTube's own (youtube-nocookie.com or youtube.com).
+
 **Added**
 - `security/check_github_alerts.sh`: read-only check of GitHub code scanning, Dependabot and secret scanning alerts for watch and hawatch; prints only new ones.
 
