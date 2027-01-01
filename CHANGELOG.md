@@ -2,6 +2,9 @@
 ## Unreleased
 
 **Added**
+- Toddler search: 12 more animals (lion, elephant, giraffe, duck, chicken, cow, sheep, rabbit, frog, penguin, shark, dinosaur).
+
+**Added**
 - Toddler search: a Bear tile (🐻). The Nursery tile now shows a crayon (🖍) so it is not mistaken for a bear.
 
 **Changed**
