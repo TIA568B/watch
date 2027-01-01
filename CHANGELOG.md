@@ -5,6 +5,7 @@
 - Toddler player: the embed host must be one of YouTube's own (youtube-nocookie.com or youtube.com).
 
 **Added**
+- Toddler home: videos approved in the last 4 hours show first, newest first, also after a shuffle.
 - `security/check_github_alerts.sh`: read-only check of GitHub code scanning, Dependabot and secret scanning alerts for watch and hawatch; prints only new ones.
 
 **Changed**

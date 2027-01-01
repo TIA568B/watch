@@ -12,7 +12,7 @@ from web.cache import build_catalog, get_profile_cache
 from web.deps import get_child_store
 from web.helpers import (VIDEO_ID_RE, base_ctx, get_category_time_info, get_csrf_token, get_schedule_info,
                          get_time_limit_info, resolve_video_category, validate_csrf)
-from web.playback import bedtime_on, playable_videos
+from web.playback import bedtime_on, playable_videos, recent_first
 from web.shared import limiter, templates
 from data import phaseout, playback_stop
 from web.bedtime_terms import is_bedtime_video
@@ -134,6 +134,7 @@ async def toddler_home(request: Request, v: str = "", new: str = ""):
     videos, asleep = playable_videos(request.app.state, cs)
     if new:      # the Home button on the gate and settings pages: a new set of videos
         videos = random.sample(videos, len(videos))
+    videos = recent_first(videos)
     return templates.TemplateResponse(request, "toddler_home.html", {
         **base_ctx(request),
         "videos": videos[:MAX_TILES],
@@ -177,7 +178,7 @@ async def toddler_shuffle(request: Request, seen: str = ""):
     again = [v for v in videos if v["video_id"] in on_screen]
     random.shuffle(fresh)
     random.shuffle(again)
-    return JSONResponse({"videos": [_card(v) for v in (fresh + again)[:MAX_TILES]]})
+    return JSONResponse({"videos": [_card(v) for v in recent_first(fresh + again)[:MAX_TILES]]})
 
 
 @router.get("/toddler/break")
